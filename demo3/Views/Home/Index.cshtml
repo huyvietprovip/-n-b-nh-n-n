@@ -1,0 +1,183 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #f4f6f9;
+    }
+
+    .banner {
+        height: 420px;
+        background: url("https://images.unsplash.com/photo-1566073771259-6a8506099945") center/cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: white;
+        text-align: center;
+        border-radius: 10px;
+    }
+
+        .banner h1 {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+    .search-box {
+        background: white;
+        border-radius: 12px;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        margin-top: 20px;
+    }
+
+    .search-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-right: 1px solid #eee;
+        padding-right: 10px;
+    }
+
+        .search-item:last-child {
+            border-right: none;
+        }
+
+        .search-item input {
+            border: none;
+            outline: none;
+            font-weight: 600;
+        }
+
+    .btn-search {
+        background: #2c7be5;
+        border: none;
+        border-radius: 8px;
+        width: 60px;
+        height: 45px;
+        color: white;
+    }
+
+    .section {
+        padding: 60px 0;
+    }
+
+    .section-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .scroll-row {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+    }
+
+    .destination-card {
+        min-width: 250px;
+        transition: 0.3s;
+    }
+
+        .destination-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .destination-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .destination-card h5 {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .destination-card a {
+            text-decoration: none;
+            color: black;
+        }
+</style>
+
+<!-- 🔥 BANNER -->
+<section class="banner mb-5">
+
+    <h1>Tìm khách sạn tốt nhất cho chuyến đi của bạn</h1>
+
+    <!-- 🔥 SEARCH -->
+    <form asp-controller="Hotel" asp-action="Index" method="get" class="search-box">
+
+        <div class="search-item">
+            <i class="bi bi-geo-alt"></i>
+            <input type="text" name="location" placeholder="Bạn muốn đi đâu?">
+        </div>
+
+        <button type="submit" class="btn-search">
+            🔍
+        </button>
+
+    </form>
+
+</section>
+
+<!-- 🔥 DESTINATION -->
+<section class="section">
+
+    <div class="text-center mb-4">
+        <h2 class="section-title">Điểm đến nổi bật tại Việt Nam</h2>
+    </div>
+
+    <div class="text-end mb-3">
+        <a asp-controller="Hotel" asp-action="Index" class="text-primary fw-bold">
+            Xem thêm →
+        </a>
+    </div>
+
+    <div class="scroll-row">
+
+        <!-- ĐÀ LẠT -->
+        <div class="destination-card">
+            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Đà Lạt">
+                <img src="https://picsum.photos/400/300?1">
+                <h5>Đà Lạt</h5>
+            </a>
+        </div>
+
+        <!-- ĐÀ NẴNG -->
+        <div class="destination-card">
+            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Đà Nẵng">
+                <img src="https://picsum.photos/400/300?2">
+                <h5>Đà Nẵng</h5>
+            </a>
+        </div>
+
+        <!-- NHA TRANG -->
+        <div class="destination-card">
+            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Nha Trang">
+                <img src="https://picsum.photos/400/300?3">
+                <h5>Nha Trang</h5>
+            </a>
+        </div>
+
+        <!-- PHÚ QUỐC -->
+        <div class="destination-card">
+            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Phú Quốc">
+                <img src="https://picsum.photos/400/300?4">
+                <h5>Phú Quốc</h5>
+            </a>
+        </div>
+
+    </div>
+
+</section>

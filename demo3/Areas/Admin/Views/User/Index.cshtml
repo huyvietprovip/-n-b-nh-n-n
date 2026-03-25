@@ -1,0 +1,129 @@
+﻿@model List<demo3.Models.ApplicationUser>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .card-box {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.08);
+    }
+
+    .table th {
+        font-weight: 600;
+    }
+
+    .user-name {
+        font-weight: 500;
+    }
+
+    .badge-age {
+        background: #eef5ff;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+
+    .btn-action {
+        margin-right: 5px;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>👤 Quản lý người dùng</h3>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Thêm user
+        </a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card-box">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Email</th>
+                    <th>UserName</th>
+                    <th>Họ tên</th>
+                    <th>Địa chỉ</th>
+                    <th>Tuổi</th>
+                    <th style="width:220px;">Hành động</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>@u.Email</td>
+
+                            <td class="user-name">@u.UserName</td>
+
+                            <td>@(u.FullName ?? "—")</td>
+
+                            <td>@(u.Address ?? "—")</td>
+
+                            <td>
+                                <span class="badge-age">
+                                    @(u.Age != null ? u.Age.ToString() : "—")
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <!-- 👁️ VIEW -->
+                                <a asp-action="Detail"
+                                   asp-route-id="@u.Id"
+                                   class="btn btn-info btn-sm btn-action">
+                                    👁️
+                                </a>
+
+                                <!-- ✏️ EDIT -->
+                                <a asp-action="Edit"
+                                   asp-route-id="@u.Id"
+                                   class="btn btn-warning btn-sm btn-action">
+                                    ✏️
+                                </a>
+
+                                <!-- ❌ DELETE -->
+                                <a asp-action="Delete"
+                                   asp-route-id="@u.Id"
+                                   class="btn btn-danger btn-sm btn-action"
+                                   onclick="return confirm('Xóa user này?')">
+                                    🗑️
+                                </a>
+
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            ❌ Chưa có người dùng
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

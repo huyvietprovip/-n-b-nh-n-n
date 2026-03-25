@@ -1,0 +1,33 @@
+﻿@model List<demo3.Models.Notification>
+
+<div class="container mt-4">
+
+    <h3>🔔 Thông báo</h3>
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var n in Model)
+        {
+            <div class="card p-3 mb-2">
+
+                <b>@n.Title</b>
+                <p>@n.Message</p>
+
+                @if (n.BookingId != null)
+                {
+                    <a asp-controller="Booking"
+                       asp-action="Detail"
+                       asp-route-id="@n.BookingId">
+                        Xem vé
+                    </a>
+                }
+
+            </div>
+        }
+    }
+    else
+    {
+        <p>Không có thông báo</p>
+    }
+
+</div>

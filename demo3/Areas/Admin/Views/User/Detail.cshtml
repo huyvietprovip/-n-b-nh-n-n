@@ -1,0 +1,58 @@
+﻿@model demo3.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Thông tin người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+
+        <div class="card shadow border-0">
+
+            <!-- HEADER -->
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">👁️ Thông tin người dùng</h5>
+            </div>
+
+            <!-- BODY -->
+            <div class="card-body">
+
+                <div class="row mb-3">
+                    <div class="col-4 text-muted">Email</div>
+                    <div class="col-8 fw-bold">@Model.Email</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-4 text-muted">UserName</div>
+                    <div class="col-8 fw-bold">@Model.UserName</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-4 text-muted">Họ tên</div>
+                    <div class="col-8 fw-bold">@Model.FullName</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-4 text-muted">Địa chỉ</div>
+                    <div class="col-8 fw-bold">@Model.Address</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-4 text-muted">Tuổi</div>
+                    <div class="col-8 fw-bold">@Model.Age</div>
+                </div>
+
+                <!-- BUTTON -->
+                <div class="text-end mt-4">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        ← Quay lại
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

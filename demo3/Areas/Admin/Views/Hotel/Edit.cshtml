@@ -1,0 +1,100 @@
+﻿@model demo3.Models.Hotel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .card-custom {
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .upload-box {
+        border: 2px dashed #ddd;
+        padding: 20px;
+        border-radius: 12px;
+        background: #fafafa;
+    }
+
+    .preview-img {
+        width: 100%;
+        max-height: 180px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .gallery img {
+        width: 100px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin: 5px;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="card card-custom p-4">
+
+        <h3>✏️ Sửa khách sạn</h3>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+
+            <input type="hidden" asp-for="Id" />
+
+            <!-- INFO -->
+            <input asp-for="Name" class="form-control mb-2" />
+            <input asp-for="Location" class="form-control mb-2" />
+            <input asp-for="Price" class="form-control mb-2" />
+            <input asp-for="OldPrice" class="form-control mb-2" />
+
+            <!-- THUMBNAIL -->
+            <label>Ảnh hiện tại</label>
+            <img src="@(Model.ThumbnailUrl ?? "/images/default.jpg")"
+                 class="preview-img mb-2" />
+
+            <label>Đổi ảnh đại diện</label>
+            <input type="file" name="thumbnail" class="form-control mb-3" />
+
+            <!-- GALLERY -->
+            <label>Ảnh chi tiết hiện tại</label>
+            <div class="gallery mb-2">
+                @if (Model.Images != null)
+                {
+                    foreach (var img in Model.Images)
+                    {
+                        <img src="@img.ImageUrl" />
+                    }
+                }
+            </div>
+
+            <label>Thêm ảnh chi tiết</label>
+            <input type="file" name="files" multiple class="form-control mb-3" />
+
+            <!-- DESCRIPTION -->
+            <textarea asp-for="Description" class="form-control mb-3"></textarea>
+
+            <!-- TIỆN NGHI -->
+            <label><input asp-for="HasWifi" /> Wifi</label><br />
+            <label><input asp-for="HasPool" /> Hồ bơi</label><br />
+            <label><input asp-for="HasGym" /> Gym</label><br />
+            <label><input asp-for="HasRestaurant" /> Nhà hàng</label><br />
+            <label><input asp-for="HasParking" /> Đậu xe</label><br />
+            <label><input asp-for="HasAirConditioner" /> Máy lạnh</label><br />
+            <label><input asp-for="HasElevator" /> Thang máy</label><br />
+            <label><input asp-for="HasReception24h" /> Lễ tân 24h</label>
+
+            <button class="btn btn-success mt-3 w-100">
+                💾 Cập nhật
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

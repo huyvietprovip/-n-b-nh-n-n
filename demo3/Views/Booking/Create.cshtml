@@ -1,0 +1,141 @@
+﻿@model demo3.Models.Booking
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .card {
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        padding: 25px;
+        background: white;
+    }
+
+    .price-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .price {
+        font-size: 22px;
+        color: #ff5e1f;
+        font-weight: bold;
+    }
+
+    .btn-book {
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="row">
+
+        <!-- FORM -->
+        <div class="col-md-8">
+            <div class="card">
+
+                <h3>📝 Đặt phòng</h3>
+
+                <p><b>🏨 @ViewBag.HotelName</b></p>
+                <p>💰 @ViewBag.Price.ToString("N0") VND / đêm</p>
+
+                <!-- 🔥 HIỂN THỊ LỖI -->
+                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+                <form asp-controller="Booking" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input asp-for="Name" class="form-control mb-3" placeholder="Họ tên" />
+                    <input asp-for="Email" class="form-control mb-3" placeholder="Email" />
+                    <input asp-for="Phone" class="form-control mb-3" placeholder="SĐT" />
+                    <input asp-for="CCCD" class="form-control mb-3" placeholder="CCCD" />
+
+                    <!-- DATE -->
+                    <label>Ngày nhận phòng</label>
+                    <input asp-for="CheckIn"
+                           type="date"
+                           id="checkIn"
+                           class="form-control mb-3"
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+
+                    <label>Ngày trả phòng</label>
+                    <input asp-for="CheckOut"
+                           type="date"
+                           id="checkOut"
+                           class="form-control mb-3" />
+
+                    <!-- 🔥 CHỈ GIỮ HOTEL ID -->
+                    <input type="hidden" asp-for="HotelId" value="@ViewBag.HotelId" />
+
+                    <button type="submit" class="btn btn-primary w-100 btn-book">
+                        ✅ Đặt phòng
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="col-md-4">
+            <div class="price-box">
+
+                <h5>💳 Thanh toán</h5>
+
+                <p>💵 Giá / đêm: <b>@ViewBag.Price.ToString("N0")</b></p>
+
+                <p>🌙 Số đêm: <b id="nights">0</b></p>
+
+                <hr />
+
+                <div class="price">
+                    Tổng: <span id="total">0</span> VND
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const checkIn = document.getElementById("checkIn");
+    const checkOut = document.getElementById("checkOut");
+    const nightsEl = document.getElementById("nights");
+    const totalEl = document.getElementById("total");
+
+    const price = @ViewBag.Price;
+
+    checkIn.addEventListener("change", function () {
+        checkOut.min = this.value;
+        calculate();
+    });
+
+    checkOut.addEventListener("change", calculate);
+
+    function calculate() {
+        const inDate = new Date(checkIn.value);
+        const outDate = new Date(checkOut.value);
+
+        if (checkIn.value && checkOut.value && outDate > inDate) {
+
+            const days = (outDate - inDate) / (1000 * 60 * 60 * 24);
+
+            nightsEl.innerText = days;
+
+            const total = days * price;
+
+            totalEl.innerText = total.toLocaleString();
+        }
+    }
+</script>

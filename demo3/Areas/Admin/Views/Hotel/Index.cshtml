@@ -1,0 +1,171 @@
+﻿@model List<demo3.Models.Hotel>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .card-box {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        padding: 20px;
+    }
+
+    .hotel-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+    }
+
+        .hotel-item:last-child {
+            border-bottom: none;
+        }
+
+    .hotel-img {
+        width: 120px;
+        height: 90px;
+        border-radius: 10px;
+        object-fit: cover;
+    }
+
+    .hotel-info {
+        flex: 1;
+    }
+
+    .tag {
+        background: #eef5ff;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        margin-right: 5px;
+    }
+
+    .price {
+        color: #ff5e1f;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .old-price {
+        text-decoration: line-through;
+        color: gray;
+        font-size: 13px;
+    }
+
+    .btn-group a {
+        margin-top: 5px;
+        display: block;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="card-box">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between mb-3">
+            <h4>🏨 Quản lý khách sạn</h4>
+
+            <a href="/Admin/Hotel/Create" class="btn btn-primary">
+                + Thêm khách sạn
+            </a>
+        </div>
+
+        <!-- LIST -->
+        @foreach (var h in Model)
+        {
+            <div class="hotel-item">
+
+                <!-- 🔥 ẢNH -->
+                <img src="@(string.IsNullOrEmpty(h.ThumbnailUrl) ? "/images/default.jpg" : h.ThumbnailUrl)"
+                     class="hotel-img"
+                     onerror="this.src='/images/default.jpg'" />
+
+                <!-- INFO -->
+                <div class="hotel-info">
+
+                    <div>
+                        <b>@h.Name</b> ⭐ @h.Rating
+                    </div>
+
+                    <div>📍 @h.Location</div>
+
+                    <!-- 🔥 MÔ TẢ -->
+                    <small>
+                        @(string.IsNullOrEmpty(h.Description)
+                                            ? "Chưa có mô tả"
+                                            : h.Description.Substring(0, Math.Min(60, h.Description.Length)) + "...")
+                </small>
+
+                    <!-- 🔥 TIỆN NGHI -->
+                    <div class="mt-1">
+                    @if (h.HasWifi)
+                        {
+                            <span class="tag">Wifi</span>
+                        }
+                        @if (h.HasPool)
+                        {
+                            <span class="tag">Hồ bơi</span>
+                        }
+                        @if (h.HasGym)
+                        {
+                            <span class="tag">Gym</span>
+                        }
+                        @if (h.HasRestaurant)
+                        {
+                            <span class="tag">Nhà hàng</span>
+                        }
+                        @if (h.HasParking)
+                        {
+                            <span class="tag">Đậu xe</span>
+                        }
+                    </div>
+
+                </div>
+
+                <!-- PRICE + ACTION -->
+                <div class="text-end">
+
+                    @if (h.OldPrice != null)
+                    {
+                        <div class="old-price">@h.OldPrice.Value.ToString("N0") VND</div>
+                    }
+
+                    <div class="price">@h.Price.ToString("N0") VND</div>
+
+                    <!-- 🔥 BUTTON -->
+                    <div class="btn-group">
+
+                        <a href="/Admin/Hotel/Detail/@h.Id"
+                           class="btn btn-info btn-sm">
+                            Chi tiết
+                        </a>
+
+                        <a href="/Admin/Hotel/Edit/@h.Id"
+                           class="btn btn-warning btn-sm">
+                            Sửa
+                        </a>
+
+                        <a href="/Admin/Hotel/Delete/@h.Id"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('Xóa khách sạn?')">
+                            Xóa
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>

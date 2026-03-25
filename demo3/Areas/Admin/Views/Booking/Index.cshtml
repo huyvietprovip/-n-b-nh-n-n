@@ -1,0 +1,126 @@
+﻿@model List<demo3.Models.Booking>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .card-box {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .badge {
+        font-size: 13px;
+        padding: 6px 10px;
+    }
+
+    .btn-sm {
+        border-radius: 8px;
+        padding: 4px 8px;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="card-box">
+
+        <h3 class="mb-3">📋 Quản lý đơn đặt phòng</h3>
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Tên</th>
+                    <th>Email</th>
+                    <th>SĐT</th>
+                    <th>Ngày</th>
+                    <th>Giá</th>
+                    <th>Trạng thái</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var b in Model)
+                    {
+                        <tr>
+
+                            <td>@b.Name</td>
+                            <td>@b.Email</td>
+                            <td>@b.Phone</td>
+
+                            <td>
+                                @if (b.CheckIn != null && b.CheckOut != null)
+                                {
+                                    <span>
+                                        @b.CheckIn.Value.ToString("dd/MM/yyyy")
+                                        -
+                                        @b.CheckOut.Value.ToString("dd/MM/yyyy")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Chưa chọn</span>
+                                }
+                            </td>
+
+                            <td>
+                                <b>@b.TotalPrice.ToString("N0") VND</b>
+                            </td>
+
+                            <!-- STATUS -->
+                            <td>
+                                @if (b.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                }
+                                else if (b.Status == "Approved")
+                                {
+                                    <span class="badge bg-success">Đã duyệt</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Từ chối</span>
+                                }
+                            </td>
+
+                            <!-- ACTION -->
+                            <td>
+                                <a href="/Admin/Booking/Approve/@b.Id"
+                                   class="btn btn-success btn-sm">
+                                    ✔
+                                </a>
+
+                                <a href="/Admin/Booking/Reject/@b.Id"
+                                   class="btn btn-danger btn-sm">
+                                    ✖
+                                </a>
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            ❌ Chưa có booking
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

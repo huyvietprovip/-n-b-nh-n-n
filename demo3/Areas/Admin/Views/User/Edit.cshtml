@@ -1,0 +1,68 @@
+﻿@model demo3.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Sửa người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+
+        <div class="card shadow border-0">
+
+            <!-- HEADER -->
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">✏️ Sửa thông tin người dùng</h5>
+            </div>
+
+            <!-- BODY -->
+            <div class="card-body">
+
+                <form asp-action="Edit" method="post">
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">UserName</label>
+                        <input asp-for="UserName" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Họ tên</label>
+                        <input asp-for="FullName" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tuổi</label>
+                        <input asp-for="Age" type="number" class="form-control" />
+                    </div>
+
+                    <!-- BUTTON -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            ← Quay lại
+                        </a>
+
+                        <button type="submit" class="btn btn-success">
+                            💾 Cập nhật
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

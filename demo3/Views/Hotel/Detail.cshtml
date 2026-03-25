@@ -1,0 +1,145 @@
+﻿@model demo3.Models.Hotel
+
+@{
+    ViewData["Title"] = "Chi tiết khách sạn";
+}
+
+<style>
+    .gallery {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-rows: 220px 220px;
+        gap: 8px;
+    }
+
+        .gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+    .main-img {
+        grid-row: span 2;
+    }
+
+    .price {
+        color: #ff5e1f;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .old-price {
+        text-decoration: line-through;
+        color: gray;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <!-- 🔥 TITLE -->
+    <h2>@Model.Name</h2>
+    <p class="text-muted">📍 @Model.Location</p>
+
+    <!-- 🔥 GALLERY -->
+    <div class="gallery">
+
+        @if (Model.Images != null && Model.Images.Any())
+        {
+            <img src="@Model.Images.First().ImageUrl" class="main-img" />
+
+            foreach (var img in Model.Images.Skip(1).Take(5))
+            {
+                <img src="@img.ImageUrl" />
+            }
+        }
+        else
+        {
+            <img src="/images/default.jpg" class="main-img" />
+        }
+
+    </div>
+
+    <div class="row mt-4">
+
+        <!-- LEFT -->
+        <div class="col-md-8">
+
+            <!-- 🔥 TIỆN ÍCH -->
+            <div class="card p-3 mb-3">
+                <h5>Tiện ích chính</h5>
+
+                <div class="row">
+
+                    @if (Model.HasAirConditioner)
+                    {
+                        <div class="col-6">❄️ Máy lạnh</div>
+                    }
+
+                    @if (Model.HasParking)
+                    {
+                        <div class="col-6">🅿️ Chỗ đậu xe</div>
+                    }
+
+                    @if (Model.HasRestaurant)
+                    {
+                        <div class="col-6">🍽 Nhà hàng</div>
+                    }
+
+                    @if (Model.HasElevator)
+                    {
+                        <div class="col-6">🛗 Thang máy</div>
+                    }
+
+                    @if (Model.HasPool)
+                    {
+                        <div class="col-6">🏊 Hồ bơi</div>
+                    }
+
+                    @if (Model.HasWifi)
+                    {
+                        <div class="col-6">📶 Wifi</div>
+                    }
+
+                    @if (Model.HasReception24h)
+                    {
+                        <div class="col-6">🕐 Lễ tân 24h</div>
+                    }
+
+                </div>
+            </div>
+
+            <!-- 🔥 MÔ TẢ -->
+            <div class="card p-3 mb-3">
+                <h5>Giới thiệu khách sạn</h5>
+                <p>@Model.Description</p>
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="col-md-4">
+
+            <div class="card p-3 shadow-sm">
+
+                @if (Model.OldPrice != null)
+                {
+                    <div class="old-price">@Model.OldPrice.Value.ToString("N0") VND</div>
+                }
+
+                <div class="price">@Model.Price.ToString("N0") VND</div>
+
+                <a asp-controller="Booking"
+                   asp-action="Create"
+                   asp-route-hotelId="@Model.Id"
+                   class="btn btn-warning mt-3 w-100">
+                    Chọn phòng
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
