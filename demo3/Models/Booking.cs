@@ -15,7 +15,6 @@ namespace demo3.Models
 
         public string? Phone { get; set; }
 
-        // 🔥 FIX LỖI 0001
         public DateTime? CheckIn { get; set; }
         public DateTime? CheckOut { get; set; }
 
@@ -26,5 +25,8 @@ namespace demo3.Models
         public string Status { get; set; } = "Pending";
 
         public string? UserId { get; set; }
+
+        // 🔥 THÊM DÒNG NÀY
+        public int? VoucherId { get; set; }
     }
 }

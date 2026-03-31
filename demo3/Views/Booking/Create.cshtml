@@ -2,140 +2,279 @@
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Xác nhận đặt phòng cao cấp";
 }
 
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
 <style>
+    :root {
+        --gold: #C5A059;
+        --dark: #1A1A1B;
+        --soft-bg: #f4f1e9;
+    }
+
     body {
-        background: #f4f6f9;
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--soft-bg);
+        background-image: linear-gradient(rgba(244, 241, 233, 0.96), rgba(244, 241, 233, 0.96)), url('https://png.pngtree.com/png-vector/20220613/ourmid/pngtree-dong-son-drum-vietnam-pattern-png-image_5062972.png');
+        background-size: cover, 600px;
+        background-attachment: fixed;
     }
 
-    .card {
-        border-radius: 16px;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-        padding: 25px;
+    .booking-card {
         background: white;
+        border-radius: 25px;
+        padding: 40px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.05);
+        border: 1px solid rgba(197, 160, 89, 0.2);
     }
 
-    .price-box {
-        background: #f8f9fa;
+        .booking-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--dark);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+    .form-group-custom {
+        margin-bottom: 20px;
+    }
+
+        .form-group-custom label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+    .form-control-luxury {
+        border: none;
+        border-bottom: 2px solid #eee;
+        border-radius: 0;
+        padding: 12px 5px;
+        font-size: 15px;
+        transition: 0.3s;
+        background: transparent;
+        width: 100%;
+    }
+
+        .form-control-luxury:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(197, 160, 89, 0.05);
+        }
+
+    /* SUMMARY BOX - BẢNG NHẢY SỐ */
+    .summary-box {
+        background: var(--dark);
+        color: white;
+        border-radius: 25px;
+        padding: 35px;
+        position: sticky;
+        top: 30px;
+        border: 1px solid var(--gold);
+    }
+
+        .summary-box h5 {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 15px;
+    }
+
+    .total-price-wrap {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px dashed rgba(255,255,255,0.3);
+    }
+
+    .total-amount {
+        font-size: 32px;
+        font-weight: 700;
+        color: white;
+    }
+
+    .btn-book-luxury {
+        background: var(--gold);
+        color: var(--dark);
+        border: none;
         padding: 15px;
         border-radius: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-top: 30px;
+        transition: 0.3s;
     }
 
-    .price {
-        font-size: 22px;
-        color: #ff5e1f;
-        font-weight: bold;
-    }
+        .btn-book-luxury:hover {
+            background: white;
+            transform: translateY(-3px);
+        }
 
-    .btn-book {
+    .hotel-info-mini {
+        background: #fdfaf4;
+        padding: 15px;
         border-radius: 12px;
-        padding: 12px;
-        font-weight: 600;
+        border-left: 4px solid var(--gold);
+        margin-bottom: 30px;
     }
 </style>
 
-<div class="container mt-4">
+<div class="container mt-5 mb-5">
+    <div class="row g-5">
 
-    <div class="row">
-
-        <!-- FORM -->
         <div class="col-md-8">
-            <div class="card">
+            <div class="booking-card">
+                <h3>📝 Thông Tin Đặt Phòng</h3>
 
-                <h3>📝 Đặt phòng</h3>
+                <div class="hotel-info-mini">
+                    <p class="mb-1" style="font-size: 14px; color: #777;">Khách sạn:</p>
+                    <h5 class="mb-0" style="font-family: 'Playfair Display', serif;">🏨 @ViewBag.HotelName</h5>
+                </div>
 
-                <p><b>🏨 @ViewBag.HotelName</b></p>
-                <p>💰 @ViewBag.Price.ToString("N0") VND / đêm</p>
-
-                <!-- 🔥 HIỂN THỊ LỖI -->
-                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+                <div asp-validation-summary="All" class="text-danger mb-4"></div>
 
                 <form asp-controller="Booking" asp-action="Create" method="post">
                     @Html.AntiForgeryToken()
-
-                    <input asp-for="Name" class="form-control mb-3" placeholder="Họ tên" />
-                    <input asp-for="Email" class="form-control mb-3" placeholder="Email" />
-                    <input asp-for="Phone" class="form-control mb-3" placeholder="SĐT" />
-                    <input asp-for="CCCD" class="form-control mb-3" placeholder="CCCD" />
-
-                    <!-- DATE -->
-                    <label>Ngày nhận phòng</label>
-                    <input asp-for="CheckIn"
-                           type="date"
-                           id="checkIn"
-                           class="form-control mb-3"
-                           min="@DateTime.Now.ToString("yyyy-MM-dd")" />
-
-                    <label>Ngày trả phòng</label>
-                    <input asp-for="CheckOut"
-                           type="date"
-                           id="checkOut"
-                           class="form-control mb-3" />
-
-                    <!-- 🔥 CHỈ GIỮ HOTEL ID -->
                     <input type="hidden" asp-for="HotelId" value="@ViewBag.HotelId" />
 
-                    <button type="submit" class="btn btn-primary w-100 btn-book">
-                        ✅ Đặt phòng
+                    <div class="row">
+                        <div class="col-md-6 form-group-custom">
+                            <label>Họ và tên</label>
+                            <input asp-for="Name" class="form-control-luxury" placeholder="Nguyễn Văn A" required />
+                        </div>
+                        <div class="col-md-6 form-group-custom">
+                            <label>Số điện thoại</label>
+                            <input asp-for="Phone" class="form-control-luxury" placeholder="090x xxx xxx" required />
+                        </div>
+                        <div class="col-md-6 form-group-custom">
+                            <label>Email</label>
+                            <input asp-for="Email" class="form-control-luxury" placeholder="email@example.com" required />
+                        </div>
+                        <div class="col-md-6 form-group-custom">
+                            <label>Số CCCD</label>
+                            <input asp-for="CCCD" class="form-control-luxury" placeholder="Số định danh" required />
+                        </div>
+
+                        <div class="col-md-6 form-group-custom">
+                            <label><i class="bi bi-calendar-check"></i> Ngày nhận phòng</label>
+                            <input asp-for="CheckIn" type="date" id="checkIn" class="form-control-luxury"
+                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-md-6 form-group-custom">
+                            <label><i class="bi bi-calendar-x"></i> Ngày trả phòng</label>
+                            <input asp-for="CheckOut" type="date" id="checkOut" class="form-control-luxury" required />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-book-luxury w-100">
+                        Xác nhận đặt ngay
                     </button>
-
                 </form>
-
             </div>
         </div>
 
-        <!-- SUMMARY -->
         <div class="col-md-4">
-            <div class="price-box">
+            <div class="summary-box">
+                <h5><i class="bi bi-receipt me-2"></i>Chi tiết thanh toán</h5>
 
-                <h5>💳 Thanh toán</h5>
-
-                <p>💵 Giá / đêm: <b>@ViewBag.Price.ToString("N0")</b></p>
-
-                <p>🌙 Số đêm: <b id="nights">0</b></p>
-
-                <hr />
-
-                <div class="price">
-                    Tổng: <span id="total">0</span> VND
+                <div class="summary-item">
+                    <span>Đơn giá/đêm:</span>
+                    <span class="fw-bold">@ViewBag.Price.ToString("N0") VND</span>
                 </div>
 
+                <div class="summary-item">
+                    <span>Thời gian lưu trú:</span>
+                    <span><b id="nights" style="color: var(--gold); font-size: 20px;">0</b> đêm</span>
+                </div>
+
+                <div class="summary-item" style="font-size: 13px; opacity: 0.6;">
+                    <span>Phí dịch vụ & Thuế:</span>
+                    <span>Đã bao gồm</span>
+                </div>
+
+                <div class="total-price-wrap text-center">
+                    <span style="font-size: 12px; text-transform: uppercase; color: var(--gold);">Tổng cộng</span>
+                    <div>
+                        <span id="total" class="total-amount">0</span>
+                        <span style="color: var(--gold); font-weight: 600; margin-left: 5px;">VND</span>
+                    </div>
+                </div>
             </div>
         </div>
 
     </div>
-
 </div>
 
 <script>
-    const checkIn = document.getElementById("checkIn");
-    const checkOut = document.getElementById("checkOut");
-    const nightsEl = document.getElementById("nights");
-    const totalEl = document.getElementById("total");
+    const checkInInput = document.getElementById("checkIn");
+    const checkOutInput = document.getElementById("checkOut");
+    const nightsDisplay = document.getElementById("nights");
+    const totalDisplay = document.getElementById("total");
 
-    const price = @ViewBag.Price;
+    const pricePerNight = @ViewBag.Price;
 
-    checkIn.addEventListener("change", function () {
-        checkOut.min = this.value;
-        calculate();
+    // Lắng nghe sự kiện thay đổi ngày
+    [checkInInput, checkOutInput].forEach(input => {
+        input.addEventListener("change", () => {
+            // Ràng buộc ngày trả không được trước ngày nhận
+            if (checkInInput.value) {
+                checkOutInput.min = checkInInput.value;
+            }
+            calculateLuxury();
+        });
     });
 
-    checkOut.addEventListener("change", calculate);
+    function calculateLuxury() {
+        const d1 = new Date(checkInInput.value);
+        const d2 = new Date(checkOutInput.value);
 
-    function calculate() {
-        const inDate = new Date(checkIn.value);
-        const outDate = new Date(checkOut.value);
+        if (checkInInput.value && checkOutInput.value && d2 > d1) {
+            const timeDiff = Math.abs(d2 - d1);
+            const nights = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+            const totalMoney = nights * pricePerNight;
 
-        if (checkIn.value && checkOut.value && outDate > inDate) {
+            // Hiệu ứng nhảy số cho "Số đêm"
+            animateNumber(nightsDisplay, parseInt(nightsDisplay.innerText) || 0, nights, 400);
 
-            const days = (outDate - inDate) / (1000 * 60 * 60 * 24);
-
-            nightsEl.innerText = days;
-
-            const total = days * price;
-
-            totalEl.innerText = total.toLocaleString();
+            // Hiệu ứng nhảy số cho "Tổng tiền"
+            const currentTotal = parseInt(totalDisplay.innerText.replace(/\./g, '')) || 0;
+            animateNumber(totalDisplay, currentTotal, totalMoney, 600, true);
+        } else {
+            nightsDisplay.innerText = "0";
+            totalDisplay.innerText = "0";
         }
+    }
+
+    function animateNumber(element, start, end, duration, isCurrency = false) {
+        let startTime = null;
+
+        function animation(currentTime) {
+            if (!startTime) startTime = currentTime;
+            const progress = Math.min((currentTime - startTime) / duration, 1);
+            const currentVal = Math.floor(progress * (end - start) + start);
+
+            element.innerText = isCurrency ? currentVal.toLocaleString('vi-VN') : currentVal;
+
+            if (progress < 1) {
+                requestAnimationFrame(animation);
+            }
+        }
+        requestAnimationFrame(animation);
     }
 </script>

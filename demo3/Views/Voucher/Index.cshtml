@@ -1,0 +1,259 @@
+﻿@model List<demo3.Models.Voucher>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var myVouchers = ViewBag.MyVouchers as List<demo3.Models.Voucher>;
+    ViewData["Title"] = "Luxury Voucher Hub";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0f1012;
+        --card-bg: #1a1c1e;
+        --border-gold: rgba(197, 160, 89, 0.2);
+    }
+
+    body {
+        background-color: var(--deep-dark);
+        color: #e0e0e0;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .hub-header {
+        padding: 60px 0 40px;
+        text-align: center;
+    }
+
+        .hub-header h2 {
+            font-family: 'Cinzel', serif;
+            background: var(--royal-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+    .section-title {
+        font-family: 'Cinzel', serif;
+        color: var(--text-gold);
+        border-bottom: 1px solid var(--border-gold);
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+        letter-spacing: 2px;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+    }
+
+    /* VOUCHER CARD STYLE */
+    .luxury-ticket {
+        background: var(--card-bg);
+        border: 1px solid var(--border-gold);
+        position: relative;
+        padding: 25px;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: 0.4s;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+        .luxury-ticket:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(197, 160, 89, 0.2);
+        }
+
+        /* Hiệu ứng vết cắt vé (Ticket Notch) */
+        .luxury-ticket::before, .luxury-ticket::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--deep-dark);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 1px solid var(--border-gold);
+            z-index: 2;
+        }
+
+        .luxury-ticket::before {
+            left: -11px;
+        }
+
+        .luxury-ticket::after {
+            right: -11px;
+        }
+
+    .ticket-dashed-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        border-top: 1px dashed var(--border-gold);
+        z-index: 1;
+        opacity: 0.3;
+    }
+
+    .voucher-code {
+        font-family: 'Cinzel', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 5px;
+    }
+
+    .discount-highlight {
+        font-size: 1.2rem;
+        font-weight: 700;
+        background: var(--royal-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .expiry-text {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #888;
+    }
+
+    /* BUTTONS */
+    .btn-save-ticket {
+        background: var(--royal-gold);
+        color: #1a1a1b !important;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        border: none;
+        border-radius: 8px;
+        padding: 10px;
+        transition: 0.3s;
+        text-transform: uppercase;
+        font-size: 12px;
+        margin-top: 15px;
+        width: 100%;
+        position: relative;
+        z-index: 3;
+    }
+
+        .btn-save-ticket:hover {
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(197, 160, 89, 0.4);
+        }
+
+    .badge-saved {
+        background: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+        border: 1px solid #2ecc71;
+        font-family: 'Cinzel', serif;
+        font-size: 10px;
+        padding: 5px 12px;
+        border-radius: 50px;
+        text-transform: uppercase;
+    }
+
+    /* Empty state */
+    .empty-state {
+        padding: 40px;
+        text-align: center;
+        border: 1px dashed #333;
+        border-radius: 20px;
+        opacity: 0.5;
+    }
+</style>
+
+<div class="container mb-5">
+
+    <div class="hub-header">
+        <h2 class="mb-2">Privilege Treasury</h2>
+        <p class="text-gold" style="letter-spacing: 5px; font-size: 12px; text-transform: uppercase;">Mở khóa đặc quyền của bạn</p>
+    </div>
+
+    <h4 class="section-title"><i class="bi bi-briefcase me-3"></i>Voucher của tôi</h4>
+
+    <div class="row">
+        @if (myVouchers == null || !myVouchers.Any())
+        {
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="bi bi-ticket-perforated mb-3" style="font-size: 2rem;"></i>
+                    <p>Bạn chưa sở hữu mã đặc quyền nào.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var v in myVouchers)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="luxury-ticket text-center">
+                        <div class="ticket-dashed-line"></div>
+                        <div class="voucher-code">@v.Code</div>
+                        <div class="discount-highlight mb-2">
+                            @if (v.IsPercent)
+                            {
+                                <span>Giảm @v.DiscountValue%</span>
+                            }
+                            else
+                            {
+
+                                <span>Giảm @v.DiscountValue.ToString("N0") VND</span>
+                            }
+                        </div>
+                        <p class="expiry-text mb-3">
+                            <i class="bi bi-hourglass-split me-1"></i> Hết hạn: @v.ExpiryDate.ToString("dd/MM/yyyy")
+                        </p>
+                        <span class="badge-saved"><i class="bi bi-check2-circle me-1"></i> Sẵn sàng sử dụng</span>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="my-5"></div> <h4 class="section-title"><i class="bi bi-stars me-3"></i>Đặc quyền đang chờ</h4>
+
+    <div class="row">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">Tất cả đặc quyền đã được thu thập. Hãy quay lại sau.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var v in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="luxury-ticket text-center" style="border-color: rgba(197,160,89,0.5);">
+                        <div class="ticket-dashed-line"></div>
+                        <div class="voucher-code">@v.Code</div>
+                        <div class="discount-highlight mb-2">
+                            @if (v.IsPercent)
+                            {
+                                <span>🔥 Ưu đãi @v.DiscountValue%</span>
+                            }
+                            else
+                            {
+
+                                <span>🔥 Ưu đãi @v.DiscountValue.ToString("N0") VND</span>
+                            }
+                        </div>
+                        <p class="expiry-text mb-2">
+                            <i class="bi bi-clock me-1"></i> Hạn dùng: @v.ExpiryDate.ToString("dd/MM/yyyy")
+                        </p>
+
+                        <a href="/Voucher/Save/@v.Id" class="btn-save-ticket">
+                            <i class="bi bi-download me-2"></i> Thu thập ngay
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+</div>

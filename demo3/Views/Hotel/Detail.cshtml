@@ -1,145 +1,265 @@
 ﻿@model demo3.Models.Hotel
 
 @{
-    ViewData["Title"] = "Chi tiết khách sạn";
+    ViewData["Title"] = "Chi tiết khách sạn Premium";
 }
 
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
 <style>
+    :root {
+        --gold: #C5A059;
+        --dark: #1A1A1B;
+        --soft-bg: #f4f1e9;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--soft-bg);
+        background-image: linear-gradient(rgba(244, 241, 233, 0.95), rgba(244, 241, 233, 0.95)), url('https://png.pngtree.com/png-vector/20220613/ourmid/pngtree-dong-son-drum-vietnam-pattern-png-image_5062972.png');
+        background-size: cover, 600px;
+        background-attachment: fixed;
+    }
+
+    /* HEADER TITLE */
+    .hotel-header {
+        padding: 40px 0 20px 0;
+    }
+
+        .hotel-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+    .location-tag {
+        color: var(--gold);
+        font-weight: 500;
+        letter-spacing: 1px;
+    }
+
+    /* GALLERY LUXURY */
     .gallery {
         display: grid;
         grid-template-columns: 2fr 1fr 1fr;
-        grid-template-rows: 220px 220px;
-        gap: 8px;
+        grid-template-rows: 250px 250px;
+        gap: 12px;
+        margin-bottom: 40px;
     }
 
         .gallery img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            border-radius: 12px;
+            border-radius: 15px;
+            transition: 0.5s ease;
+            border: 1px solid rgba(197, 160, 89, 0.1);
         }
+
+            .gallery img:hover {
+                transform: scale(1.02);
+                border-color: var(--gold);
+            }
 
     .main-img {
         grid-row: span 2;
     }
 
-    .price {
-        color: #ff5e1f;
-        font-size: 22px;
-        font-weight: bold;
+    /* CONTENT CARD */
+    .info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border: 1px solid rgba(197, 160, 89, 0.15);
+    }
+
+        .info-card h5 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin-bottom: 25px;
+            color: var(--dark);
+            border-left: 4px solid var(--gold);
+            padding-left: 15px;
+        }
+
+    /* AMENITIES */
+    .amenity-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        font-size: 15px;
+        color: #444;
+        transition: 0.3s;
+    }
+
+        .amenity-item i {
+            color: var(--gold);
+            font-size: 20px;
+        }
+
+        .amenity-item:hover {
+            background: #fdfaf4;
+            border-radius: 10px;
+        }
+
+    /* STICKY BOOKING CARD */
+    .booking-card {
+        background: var(--dark);
+        color: white;
+        border-radius: 25px;
+        padding: 35px;
+        position: sticky;
+        top: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        border: 1px solid var(--gold);
     }
 
     .old-price {
         text-decoration: line-through;
-        color: gray;
+        color: rgba(255,255,255,0.5);
+        font-size: 16px;
+        display: block;
+    }
+
+    .price {
+        color: var(--gold);
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+        .price span {
+            font-size: 14px;
+            font-weight: 300;
+            color: white;
+        }
+
+    .btn-booking {
+        background: var(--gold);
+        color: var(--dark);
+        border: none;
+        padding: 15px;
+        border-radius: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        transition: 0.4s;
+        margin-top: 20px;
+    }
+
+        .btn-booking:hover {
+            background: white;
+            transform: translateY(-3px);
+        }
+
+    .description-text {
+        line-height: 1.8;
+        color: #555;
+        white-space: pre-line;
     }
 </style>
 
-<div class="container mt-4">
+<div class="container mt-2">
 
-    <!-- 🔥 TITLE -->
-    <h2>@Model.Name</h2>
-    <p class="text-muted">📍 @Model.Location</p>
+    <div class="hotel-header">
+        <span class="location-tag"><i class="bi bi-geo-alt"></i> @Model.Location</span>
+        <h2>@Model.Name</h2>
+        <div style="width: 60px; height: 3px; background: var(--gold); margin-top: 10px;"></div>
+    </div>
 
-    <!-- 🔥 GALLERY -->
     <div class="gallery">
-
         @if (Model.Images != null && Model.Images.Any())
         {
-            <img src="@Model.Images.First().ImageUrl" class="main-img" />
+            <img src="@Model.Images.First().ImageUrl" class="main-img" alt="Main Image" />
 
             foreach (var img in Model.Images.Skip(1).Take(5))
             {
-                <img src="@img.ImageUrl" />
+                <img src="@img.ImageUrl" alt="Hotel Image" />
             }
         }
         else
         {
-            <img src="/images/default.jpg" class="main-img" />
+            <img src="/images/default.jpg" class="main-img" style="grid-column: span 3;" />
         }
-
     </div>
 
-    <div class="row mt-4">
+    <div class="row">
 
-        <!-- LEFT -->
         <div class="col-md-8">
 
-            <!-- 🔥 TIỆN ÍCH -->
-            <div class="card p-3 mb-3">
-                <h5>Tiện ích chính</h5>
-
-                <div class="row">
-
+            <div class="info-card">
+                <h5>Tiện ích đẳng cấp</h5>
+                <div class="row g-3">
                     @if (Model.HasAirConditioner)
                     {
-                        <div class="col-6">❄️ Máy lạnh</div>
+                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-snow"></i> Máy lạnh</div></div>
                     }
-
                     @if (Model.HasParking)
                     {
-                        <div class="col-6">🅿️ Chỗ đậu xe</div>
+                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-p-square"></i> Đậu xe</div></div>
                     }
-
                     @if (Model.HasRestaurant)
                     {
-                        <div class="col-6">🍽 Nhà hàng</div>
+                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-egg-fried"></i> Nhà hàng</div></div>
                     }
-
                     @if (Model.HasElevator)
                     {
-                        <div class="col-6">🛗 Thang máy</div>
+                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-arrow-up-square"></i> Thang máy</div></div>
                     }
-
                     @if (Model.HasPool)
                     {
-                        <div class="col-6">🏊 Hồ bơi</div>
+                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-water"></i> Hồ bơi</div></div>
                     }
-
                     @if (Model.HasWifi)
                     {
-                        <div class="col-6">📶 Wifi</div>
+                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-wifi"></i> Wifi</div></div>
                     }
-
                     @if (Model.HasReception24h)
                     {
-                        <div class="col-6">🕐 Lễ tân 24h</div>
+                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-person-badge"></i> Lễ tân 24h</div></div>
                     }
-
                 </div>
             </div>
 
-            <!-- 🔥 MÔ TẢ -->
-            <div class="card p-3 mb-3">
-                <h5>Giới thiệu khách sạn</h5>
-                <p>@Model.Description</p>
+            <div class="info-card">
+                <h5>Giới thiệu trải nghiệm</h5>
+                <div class="description-text">
+                    @Model.Description
+                </div>
             </div>
 
         </div>
 
-        <!-- RIGHT -->
         <div class="col-md-4">
-
-            <div class="card p-3 shadow-sm">
+            <div class="booking-card text-center">
+                <p style="text-transform: uppercase; font-size: 11px; letter-spacing: 3px; color: var(--gold); margin-bottom: 20px;">Giá ưu đãi hôm nay</p>
 
                 @if (Model.OldPrice != null)
                 {
                     <div class="old-price">@Model.OldPrice.Value.ToString("N0") VND</div>
                 }
 
-                <div class="price">@Model.Price.ToString("N0") VND</div>
+                <div class="price">@Model.Price.ToString("N0") <span>VND / Đêm</span></div>
+
+                <p style="font-size: 13px; opacity: 0.7; margin-top: 10px;">Bao gồm thuế và phí dịch vụ</p>
 
                 <a asp-controller="Booking"
                    asp-action="Create"
                    asp-route-hotelId="@Model.Id"
-                   class="btn btn-warning mt-3 w-100">
-                    Chọn phòng
+                   class="btn btn-booking w-100">
+                    <i class="bi bi-calendar-check me-2"></i> Chọn phòng ngay
                 </a>
 
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; opacity: 0.6;">
+                    <i class="bi bi-shield-check"></i> Đảm bảo hoàn tiền trong 24h
+                </div>
             </div>
-
         </div>
 
     </div>
-
 </div>

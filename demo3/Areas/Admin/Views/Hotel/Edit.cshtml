@@ -2,99 +2,274 @@
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Refine Masterpiece";
 }
 
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
 <style>
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0f1012;
+        --card-bg: #1a1c1e;
+        --input-bg: rgba(255, 255, 255, 0.03);
+        --border-gold: rgba(197, 160, 89, 0.2);
+    }
+
     body {
-        background: #f4f6f9;
+        background-color: var(--deep-dark);
+        color: #e0e0e0;
+        font-family: 'Montserrat', sans-serif;
     }
 
-    .card-custom {
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    .edit-wrapper {
+        padding: 50px 0;
     }
 
-    .upload-box {
-        border: 2px dashed #ddd;
-        padding: 20px;
-        border-radius: 12px;
-        background: #fafafa;
+    .luxury-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-gold);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .section-header {
+        font-family: 'Cinzel', serif;
+        color: var(--text-gold);
+        letter-spacing: 2px;
+        border-left: 3px solid var(--text-gold);
+        padding-left: 15px;
+        margin: 30px 0 20px;
+        text-transform: uppercase;
+        font-size: 1rem;
+    }
+
+    .main-title {
+        font-family: 'Cinzel', serif;
+        background: var(--royal-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 40px;
+    }
+
+    /* INPUT STYLING */
+    .form-group-lux {
+        margin-bottom: 20px;
+    }
+
+        .form-group-lux label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-gold);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+    .form-control-lux {
+        background: var(--input-bg) !important;
+        border: 1px solid var(--border-gold) !important;
+        color: white !important;
+        border-radius: 10px !important;
+        padding: 12px 15px !important;
+        transition: 0.3s;
+    }
+
+        .form-control-lux:focus {
+            border-color: var(--text-gold) !important;
+            box-shadow: 0 0 15px rgba(197, 160, 89, 0.15) !important;
+        }
+
+    /* IMAGE PREVIEW */
+    .preview-container {
+        position: relative;
+        border-radius: 15px;
+        overflow: hidden;
+        border: 1px solid var(--border-gold);
+        margin-bottom: 15px;
     }
 
     .preview-img {
         width: 100%;
-        max-height: 180px;
+        height: 250px;
         object-fit: cover;
-        border-radius: 10px;
+        display: block;
     }
 
-    .gallery img {
-        width: 100px;
-        height: 80px;
-        object-fit: cover;
+    .gallery-lux {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+    }
+
+        .gallery-lux img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-gold);
+            transition: 0.3s;
+        }
+
+            .gallery-lux img:hover {
+                transform: scale(1.05);
+            }
+
+    /* AMENITIES CHIP */
+    .amenity-checkbox {
+        display: none;
+    }
+
+    .amenity-label {
+        display: inline-block;
+        padding: 8px 15px;
+        border: 1px solid #333;
         border-radius: 8px;
         margin: 5px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: 0.3s;
+        background: rgba(255,255,255,0.02);
     }
+
+    .amenity-checkbox:checked + .amenity-label {
+        border-color: var(--text-gold);
+        background: rgba(197, 160, 89, 0.1);
+        color: var(--text-gold);
+    }
+
+    /* BUTTONS */
+    .btn-update-lux {
+        background: var(--royal-gold);
+        color: #1a1a1b !important;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        padding: 15px;
+        border: none;
+        border-radius: 12px;
+        letter-spacing: 2px;
+        margin-top: 40px;
+        transition: 0.3s;
+    }
+
+        .btn-update-lux:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(197, 160, 89, 0.4);
+        }
 </style>
 
-<div class="container mt-4">
-
-    <div class="card card-custom p-4">
-
-        <h3>✏️ Sửa khách sạn</h3>
+<div class="container edit-wrapper">
+    <div class="luxury-card">
+        <h3 class="main-title">Refine Masterpiece</h3>
 
         <form asp-action="Edit" method="post" enctype="multipart/form-data">
-
             <input type="hidden" asp-for="Id" />
 
-            <!-- INFO -->
-            <input asp-for="Name" class="form-control mb-2" />
-            <input asp-for="Location" class="form-control mb-2" />
-            <input asp-for="Price" class="form-control mb-2" />
-            <input asp-for="OldPrice" class="form-control mb-2" />
+            <div class="row">
+                <div class="col-lg-7">
+                    <h5 class="section-header">Core Information</h5>
 
-            <!-- THUMBNAIL -->
-            <label>Ảnh hiện tại</label>
-            <img src="@(Model.ThumbnailUrl ?? "/images/default.jpg")"
-                 class="preview-img mb-2" />
+                    <div class="form-group-lux">
+                        <label>Tên định danh khách sạn</label>
+                        <input asp-for="Name" class="form-control form-control-lux" placeholder="Ví dụ: Royal Heritage Hotel" />
+                    </div>
 
-            <label>Đổi ảnh đại diện</label>
-            <input type="file" name="thumbnail" class="form-control mb-3" />
+                    <div class="form-group-lux">
+                        <label>Vị trí địa lý</label>
+                        <input asp-for="Location" class="form-control form-control-lux" placeholder="Địa chỉ chi tiết..." />
+                    </div>
 
-            <!-- GALLERY -->
-            <label>Ảnh chi tiết hiện tại</label>
-            <div class="gallery mb-2">
-                @if (Model.Images != null)
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-lux">
+                                <label>Giá niêm yết (VND)</label>
+                                <input asp-for="Price" class="form-control form-control-lux" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-lux">
+                                <label>Giá gốc (Nếu có giảm giá)</label>
+                                <input asp-for="OldPrice" class="form-control form-control-lux" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group-lux">
+                        <label>Mô tả trải nghiệm</label>
+                        <textarea asp-for="Description" class="form-control form-control-lux" rows="6" placeholder="Viết vài lời hoa mỹ về khách sạn..."></textarea>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <h5 class="section-header">Visual Assets</h5>
+
+                    <label class="expiry-text mb-2 d-block" style="color: var(--text-gold); font-size: 11px;">Ảnh đại diện hiện tại</label>
+                    <div class="preview-container">
+                        <img src="@(Model.ThumbnailUrl ?? "/images/default.jpg")" class="preview-img" id="thumb-preview" />
+                    </div>
+
+                    <div class="form-group-lux">
+                        <label>Cập nhật ảnh bìa mới</label>
+                        <input type="file" name="thumbnail" class="form-control form-control-lux" />
+                    </div>
+
+                    <label class="expiry-text mt-4 mb-2 d-block" style="color: var(--text-gold); font-size: 11px;">Bộ sưu tập chi tiết</label>
+                    <div class="gallery-lux mb-3">
+                        @if (Model.Images != null)
+                        {
+                            foreach (var img in Model.Images)
+                            {
+                                <img src="@img.ImageUrl" alt="Gallery Image" />
+                            }
+                        }
+                    </div>
+
+                    <div class="form-group-lux">
+                        <label>Bổ sung ảnh vào bộ sưu tập</label>
+                        <input type="file" name="files" multiple class="form-control form-control-lux" />
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="section-header">Signature Amenities</h5>
+            <div class="d-flex flex-wrap">
+                @{
+                    var amenities = new List<(string Property, string Label, string Icon)> {
+                                ("HasWifi", "Wifi High-speed", "bi-wifi"),
+                                ("HasPool", "Infinity Pool", "bi-water"),
+                                ("HasGym", "Fitness Center", "bi-activity"),
+                                ("HasRestaurant", "Fine Dining", "bi-cup-hot"),
+                                ("HasParking", "Secure Parking", "bi-p-circle"),
+                                ("HasAirConditioner", "Climate Control", "bi-snow"),
+                                ("HasElevator", "Elevator Access", "bi-arrow-up-down"),
+                                ("HasReception24h", "24/7 Concierge", "bi-person-badge")
+                                };
+                }
+
+                @foreach (var item in amenities)
                 {
-                    foreach (var img in Model.Images)
-                    {
-                        <img src="@img.ImageUrl" />
-                    }
+                    <input type="checkbox" name="@item.Property" id="@item.Property" class="amenity-checkbox" value="true" @(Html.Raw(Model.GetType().GetProperty(item.Property).GetValue(Model, null).ToString().ToLower() == "true" ? "checked" : "")) />
+                    <input type="hidden" name="@item.Property" value="false" />
+                    <label for="@item.Property" class="amenity-label">
+                        <i class="bi @item.Icon me-2"></i> @item.Label
+                    </label>
                 }
             </div>
 
-            <label>Thêm ảnh chi tiết</label>
-            <input type="file" name="files" multiple class="form-control mb-3" />
-
-            <!-- DESCRIPTION -->
-            <textarea asp-for="Description" class="form-control mb-3"></textarea>
-
-            <!-- TIỆN NGHI -->
-            <label><input asp-for="HasWifi" /> Wifi</label><br />
-            <label><input asp-for="HasPool" /> Hồ bơi</label><br />
-            <label><input asp-for="HasGym" /> Gym</label><br />
-            <label><input asp-for="HasRestaurant" /> Nhà hàng</label><br />
-            <label><input asp-for="HasParking" /> Đậu xe</label><br />
-            <label><input asp-for="HasAirConditioner" /> Máy lạnh</label><br />
-            <label><input asp-for="HasElevator" /> Thang máy</label><br />
-            <label><input asp-for="HasReception24h" /> Lễ tân 24h</label>
-
-            <button class="btn btn-success mt-3 w-100">
-                💾 Cập nhật
+            <button type="submit" class="btn-update-lux w-100">
+                <i class="bi bi-save2 me-2"></i> Confirm Masterpiece Refinement
             </button>
 
+            <div class="text-center mt-3">
+                <a href="/Admin/Hotel" class="text-muted small text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i> Trở về danh sách bộ sưu tập
+                </a>
+            </div>
         </form>
-
     </div>
-
 </div>

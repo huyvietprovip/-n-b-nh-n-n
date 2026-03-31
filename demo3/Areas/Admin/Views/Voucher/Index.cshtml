@@ -1,0 +1,277 @@
+﻿@model List<demo3.Models.Voucher>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Privilege Management";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0f1012;
+        --card-bg: #1a1c1e;
+        --border-gold: rgba(197, 160, 89, 0.2);
+    }
+
+    body {
+        background-color: var(--deep-dark);
+        color: #e0e0e0;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .luxury-header {
+        padding: 60px 0 40px;
+        text-align: center;
+    }
+
+        .luxury-header h2 {
+            font-family: 'Cinzel', serif;
+            background: var(--royal-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+    .btn-create-voucher {
+        background: var(--royal-gold);
+        color: #1a1a1b !important;
+        font-family: 'Cinzel', serif;
+        font-weight: bold;
+        padding: 12px 30px;
+        border-radius: 5px;
+        border: none;
+        transition: 0.3s;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 2px;
+        display: inline-block;
+        text-decoration: none;
+    }
+
+        .btn-create-voucher:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(197, 160, 89, 0.3);
+        }
+
+    /* TABLE LUXURY BOX */
+    .card-box {
+        background: var(--card-bg);
+        border: 1px solid var(--border-gold);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        position: relative;
+        overflow: hidden;
+    }
+
+        /* Hiệu ứng tia sáng chạy ngang card khi load */
+        .card-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.03), transparent);
+            transform: skewX(-25deg);
+            transition: 0.75s;
+        }
+
+        .card-box:hover::before {
+            left: 150%;
+        }
+
+    .table {
+        color: #d1d1d1 !important;
+        margin: 0;
+    }
+
+        .table thead th {
+            background: transparent !important;
+            color: var(--text-gold) !important;
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--border-gold) !important;
+            padding: 20px 15px;
+        }
+
+        .table tbody td {
+            padding: 25px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            vertical-align: middle;
+        }
+
+    /* VOUCHER CODE STYLING */
+    .voucher-code-cell {
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #fff;
+        background: rgba(197, 160, 89, 0.1);
+        padding: 8px 15px;
+        border-radius: 4px;
+        border-left: 3px solid var(--text-gold);
+    }
+
+    /* DISCOUNT BADGE */
+    .discount-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-gold);
+    }
+
+    /* STATUS PILL */
+    .status-pill {
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: rgba(25, 135, 84, 0.1);
+        color: #2ecc71;
+        border: 1px solid #2ecc71;
+    }
+
+    .status-expired {
+        background: rgba(220, 53, 69, 0.1);
+        color: #e74c3c;
+        border: 1px solid #e74c3c;
+    }
+
+    /* ACTION BUTTONS */
+    .btn-lux-action {
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: 0.3s;
+        text-decoration: none;
+        margin-left: 8px;
+        background: #222;
+        border: 1px solid #444;
+        color: #aaa;
+    }
+
+    .btn-lux-view:hover {
+        border-color: #C5A059;
+        color: #C5A059;
+        background: rgba(197, 160, 89, 0.1);
+    }
+
+    .btn-lux-delete:hover {
+        border-color: #dc3545;
+        color: #dc3545;
+        background: rgba(220, 53, 69, 0.1);
+    }
+
+</style>
+
+<div class="container mb-5">
+
+    <div class="luxury-header">
+        <p style="letter-spacing: 8px; font-size: 12px; color: var(--text-gold); text-transform: uppercase;">Treasury & Rewards</p>
+        <h2>Hệ thống đặc quyền Voucher</h2>
+
+        <a asp-area="Admin" asp-controller="Voucher" asp-action="Create" class="btn-create-voucher">
+            <i class="bi bi-plus-lg me-2"></i> Issue New Voucher
+        </a>
+    </div>
+
+    <div class="card-box">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Authentication Code</th>
+                        <th>Benefit Value</th>
+                        <th>Expiration</th>
+                        <th>Availability</th>
+                        <th class="text-end">Management</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model)
+                    {
+                        var isExpired = v.ExpiryDate < DateTime.Now;
+                        <tr>
+                            <td>
+                                <span class="voucher-code-cell">@v.Code</span>
+                            </td>
+
+                            <td>
+                                <div class="discount-value">
+                                    @if (v.IsPercent)
+                                    {
+                                        <span>@v.DiscountValue<small>% OFF</small></span>
+                                    }
+                                    else
+                                    {
+                                        <span>@v.DiscountValue.ToString("N0") <small>VND</small></span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td>
+                                <div style="font-size: 13px;">
+                                    <i class="bi bi-clock-history me-2 opacity-50"></i>
+                                    @v.ExpiryDate.ToString("dd MMM, yyyy")
+                                </div>
+                            </td>
+
+                            <td>
+                                @if (!isExpired && v.IsActive)
+                                {
+                                    <span class="status-pill status-active">Active Privileges</span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill status-expired">Expired / Void</span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="d-flex justify-content-end">
+                                    <a asp-area="Admin" asp-controller="Voucher" asp-action="Detail" asp-route-id="@v.Id"
+                                       class="btn-lux-action btn-lux-view" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a asp-area="Admin" asp-controller="Voucher" asp-action="Delete" asp-route-id="@v.Id"
+                                       class="btn-lux-action btn-lux-delete" title="Delete Voucher"
+                                       onclick="return confirm('Hủy bỏ vĩnh viễn voucher này?')">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-ticket-perforated-fill opacity-20" style="font-size: 4rem; display: block; margin-bottom: 20px;"></i>
+                                <p class="text-muted">Kho voucher hiện đang trống. Hãy tạo ưu đãi đầu tiên.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

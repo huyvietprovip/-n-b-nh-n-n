@@ -1,0 +1,235 @@
+﻿@model demo3.Models.Voucher
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Voucher Authentication";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0f1012;
+        --card-bg: #1a1c1e;
+        --border-gold: rgba(197, 160, 89, 0.3);
+    }
+
+    body {
+        background-color: var(--deep-dark);
+        color: #e0e0e0;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .luxury-wrapper {
+        padding: 80px 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    .certificate-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-gold);
+        border-radius: 0; /* Cắt góc vuông tạo cảm giác cổ điển */
+        padding: 60px;
+        max-width: 700px;
+        width: 100%;
+        position: relative;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        text-align: center;
+    }
+
+    /* Khung viền kép nội bộ */
+    .certificate-inner-border {
+        border: 1px solid var(--border-gold);
+        padding: 40px;
+        position: relative;
+    }
+
+    /* Góc trang trí */
+    .corner {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        border: 2px solid var(--text-gold);
+    }
+
+    .top-left {
+        top: -5px;
+        left: -5px;
+        border-right: none;
+        border-bottom: none;
+    }
+
+    .top-right {
+        top: -5px;
+        right: -5px;
+        border-left: none;
+        border-bottom: none;
+    }
+
+    .bottom-left {
+        bottom: -5px;
+        left: -5px;
+        border-right: none;
+        border-top: none;
+    }
+
+    .bottom-right {
+        bottom: -5px;
+        right: -5px;
+        border-left: none;
+        border-top: none;
+    }
+
+    .cert-label {
+        font-family: 'Cinzel', serif;
+        color: var(--text-gold);
+        letter-spacing: 5px;
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .cert-title {
+        font-family: 'Cinzel', serif;
+        font-size: 32px;
+        font-weight: 700;
+        background: var(--royal-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 40px;
+    }
+
+    .info-group {
+        margin-bottom: 30px;
+    }
+
+    .info-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #888;
+        margin-bottom: 8px;
+    }
+
+    .info-value {
+        font-size: 24px;
+        font-family: 'Cinzel', serif;
+        color: #fff;
+    }
+
+    .promo-code-big {
+        font-size: 40px;
+        letter-spacing: 10px;
+        color: #fff;
+        border: 1px dashed var(--text-gold);
+        padding: 15px 30px;
+        display: inline-block;
+        margin: 20px 0;
+        background: rgba(197, 160, 89, 0.05);
+    }
+
+    .status-stamp {
+        position: absolute;
+        right: 40px;
+        top: 40px;
+        transform: rotate(15deg);
+        border: 3px double;
+        padding: 10px 20px;
+        font-family: 'Cinzel', serif;
+        font-weight: bold;
+        text-transform: uppercase;
+        opacity: 0.8;
+    }
+
+    .stamp-active {
+        color: #2ecc71;
+        border-color: #2ecc71;
+    }
+
+    .stamp-expired {
+        color: #e74c3c;
+        border-color: #e74c3c;
+    }
+
+    .btn-return-lux {
+        margin-top: 40px;
+        background: transparent;
+        color: var(--text-gold);
+        border: 1px solid var(--text-gold);
+        padding: 12px 40px;
+        font-family: 'Cinzel', serif;
+        font-size: 13px;
+        letter-spacing: 2px;
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-return-lux:hover {
+            background: var(--royal-gold);
+            color: #1a1a1b;
+            border-color: transparent;
+            box-shadow: 0 10px 20px rgba(197, 160, 89, 0.3);
+        }
+</style>
+
+<div class="luxury-wrapper container">
+    <div class="certificate-card">
+        <div class="certificate-inner-border">
+            <div class="corner top-left"></div>
+            <div class="corner top-right"></div>
+            <div class="corner bottom-left"></div>
+            <div class="corner bottom-right"></div>
+
+            @if (Model.ExpiryDate > DateTime.Now && Model.IsActive)
+            {
+                <div class="status-stamp stamp-active">Verified</div>
+            }
+            else
+            {
+                <div class="status-stamp stamp-expired">Void</div>
+            }
+
+            <span class="cert-label">Authentic Document</span>
+            <h2 class="cert-title">Voucher Specification</h2>
+
+            <div class="info-group">
+                <div class="info-label">Accession Code</div>
+                <div class="promo-code-big">@Model.Code</div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-6 mb-4 info-group">
+                    <div class="info-label">Benefit Tier</div>
+                    <div class="info-value" style="color: var(--text-gold);">
+                        @if (Model.IsPercent)
+                        {
+                            <span>@Model.DiscountValue% <small style="font-size: 12px;">Reduction</small></span>
+                        }
+                        else
+                        {
+                            <span>@Model.DiscountValue.ToString("N0") <small style="font-size: 12px;">VND</small></span>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4 info-group">
+                    <div class="info-label">Validity Period</div>
+                    <div class="info-value">
+                        <i class="bi bi-calendar-event me-2" style="font-size: 18px; color: var(--text-gold);"></i>
+                        @Model.ExpiryDate.ToString("dd MMM, yyyy")
+                    </div>
+                </div>
+            </div>
+
+            <a asp-area="Admin" asp-controller="Voucher" asp-action="Index" class="btn-return-lux">
+                <i class="bi bi-chevron-left me-2"></i> Return to Treasury
+            </a>
+        </div>
+    </div>
+</div>

@@ -2,9 +2,11 @@
 using demo3.DataAccess;
 using demo3.Models;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace demo3.Controllers
 {
+    [Authorize] // 🔥 bắt buộc login
     public class BookingController : Controller
     {
         private readonly ApplicationDbContext _db;
@@ -39,6 +41,16 @@ namespace demo3.Controllers
             if (hotel == null)
                 return NotFound();
 
+            // 🔥 validate model
+            if (!ModelState.IsValid)
+            {
+                ViewBag.HotelId = hotel.Id;
+                ViewBag.HotelName = hotel.Name;
+                ViewBag.Price = hotel.Price;
+                return View(model);
+            }
+
+            // 🔥 validate ngày
             if (model.CheckIn == null || model.CheckOut == null || model.CheckOut <= model.CheckIn)
             {
                 ModelState.AddModelError("", "Ngày không hợp lệ");
@@ -54,17 +66,26 @@ namespace demo3.Controllers
             model.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             int days = (model.CheckOut.Value - model.CheckIn.Value).Days;
+
+            if (days <= 0)
+            {
+                ModelState.AddModelError("", "Số ngày phải lớn hơn 0");
+                return View(model);
+            }
+
             model.TotalPrice = days * hotel.Price;
 
-            model.Status = "Pending";
+            // 🔥 STATUS CHUẨN
+            model.Status = "Pending"; // = chờ thanh toán
 
             _db.Bookings.Add(model);
             _db.SaveChanges();
 
-            return RedirectToAction("Index", "Hotel");
+            // 🔥 QUAN TRỌNG: chuyển sang PAYMENT
+            return RedirectToAction("Index", "Payment", new { bookingId = model.Id });
         }
 
-        // ================= DETAIL (🔥 QUAN TRỌNG) =================
+        // ================= DETAIL =================
         public IActionResult Detail(int id)
         {
             var booking = _db.Bookings.FirstOrDefault(b => b.Id == id);

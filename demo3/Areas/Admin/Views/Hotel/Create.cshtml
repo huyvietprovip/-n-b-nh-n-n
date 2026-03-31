@@ -2,149 +2,253 @@
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Inaugurate New Estate";
 }
 
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
 <style>
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0f1012;
+        --card-bg: #1a1c1e;
+        --border-gold: rgba(197, 160, 89, 0.2);
+        --input-focus: rgba(197, 160, 89, 0.1);
+    }
+
     body {
-        background: #f4f6f9;
+        background-color: var(--deep-dark);
+        color: #e0e0e0;
+        font-family: 'Montserrat', sans-serif;
     }
 
-    .card-custom {
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    .create-wrapper {
+        padding: 60px 0;
     }
 
-    .form-control {
-        border-radius: 10px;
+    .luxury-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-gold);
+        border-radius: 30px;
+        padding: 50px;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        position: relative;
     }
 
-    .section-title {
-        font-weight: 600;
-        margin-bottom: 10px;
-    }
-
-    .upload-box {
-        border: 2px dashed #ddd;
-        padding: 20px;
-        border-radius: 12px;
+    .main-title {
+        font-family: 'Cinzel', serif;
+        background: var(--royal-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
         text-align: center;
-        background: #fafafa;
-        cursor: pointer;
+        font-size: 2.2rem;
+        letter-spacing: 5px;
+        margin-bottom: 50px;
+        text-transform: uppercase;
     }
 
-        .upload-box:hover {
-            border-color: #0d6efd;
-            background: #f0f7ff;
+    .section-label {
+        font-family: 'Cinzel', serif;
+        color: var(--text-gold);
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        text-transform: uppercase;
+    }
+
+        .section-label i {
+            margin-right: 10px;
+            font-size: 1.1rem;
         }
 
-    .checkbox-group label {
-        margin-bottom: 6px;
-        display: block;
+    /* INPUTS */
+    .form-control-lux {
+        background: rgba(255, 255, 255, 0.02) !important;
+        border: 1px solid var(--border-gold) !important;
+        color: white !important;
+        border-radius: 12px !important;
+        padding: 15px 20px !important;
+        transition: 0.4s;
+        font-weight: 300;
     }
 
-    .btn-save {
-        border-radius: 12px;
-        padding: 12px;
-        font-weight: 600;
+        .form-control-lux:focus {
+            background: var(--input-focus) !important;
+            border-color: var(--text-gold) !important;
+            box-shadow: 0 0 20px rgba(197, 160, 89, 0.1) !important;
+        }
+
+    /* UPLOAD BOXES */
+    .upload-zone {
+        border: 1px dashed var(--border-gold);
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        background: rgba(255,255,255,0.01);
+        transition: 0.3s;
+        cursor: pointer;
+        position: relative;
     }
+
+        .upload-zone:hover {
+            background: rgba(197, 160, 89, 0.05);
+            border-color: var(--text-gold);
+        }
+
+        .upload-zone i {
+            font-size: 2rem;
+            color: var(--text-gold);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+    /* CUSTOM CHECKBOXES (CHIPS) */
+    .amenity-item {
+        margin-bottom: 12px;
+    }
+
+    .amenity-check {
+        display: none;
+    }
+
+    .amenity-btn {
+        display: block;
+        padding: 12px;
+        border: 1px solid var(--border-gold);
+        border-radius: 10px;
+        text-align: center;
+        font-size: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+        background: transparent;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .amenity-check:checked + .amenity-btn {
+        background: var(--royal-gold);
+        color: #1a1a1b;
+        border-color: transparent;
+        font-weight: 600;
+        box-shadow: 0 5px 15px rgba(197, 160, 89, 0.3);
+    }
+
+    /* SUBMIT BUTTON */
+    .btn-create-estate {
+        background: var(--royal-gold);
+        color: #1a1a1b !important;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        padding: 18px;
+        border: none;
+        border-radius: 15px;
+        letter-spacing: 3px;
+        margin-top: 40px;
+        transition: 0.4s;
+        text-transform: uppercase;
+    }
+
+        .btn-create-estate:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(197, 160, 89, 0.4);
+        }
 </style>
 
-<div class="container mt-4">
-
-    <div class="card card-custom p-4">
-
-        <h3 class="mb-3">🏨 Thêm khách sạn</h3>
+<div class="container create-wrapper">
+    <div class="luxury-card">
+        <h3 class="main-title">Inaugurate Estate</h3>
 
         <form asp-action="Create" method="post" enctype="multipart/form-data">
 
-            <!-- 🔥 THÔNG TIN -->
-            <div class="row">
-                <div class="col-md-6">
-                    <label class="section-title">Tên khách sạn</label>
-                    <input asp-for="Name" class="form-control mb-3" placeholder="VD: Dalat Palace Hotel" />
+            <div class="row mb-5">
+                <div class="col-md-6 mb-4">
+                    <label class="section-label"><i class="bi bi-tag"></i> Danh xưng khách sạn</label>
+                    <input asp-for="Name" class="form-control form-control-lux" placeholder="Ex: The Grand Imperial" required />
                 </div>
 
-                <div class="col-md-6">
-                    <label class="section-title">Địa điểm</label>
-                    <input asp-for="Location" class="form-control mb-3" placeholder="VD: Đà Lạt" />
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6">
-                    <label class="section-title">Giá hiện tại</label>
-                    <input asp-for="Price" class="form-control mb-3" placeholder="VD: 1200000" />
+                <div class="col-md-6 mb-4">
+                    <label class="section-label"><i class="bi bi-geo-alt"></i> Tọa độ vị trí</label>
+                    <input asp-for="Location" class="form-control form-control-lux" placeholder="Ex: Monaco, France" required />
                 </div>
 
-                <div class="col-md-6">
-                    <label class="section-title">Giá cũ</label>
-                    <input asp-for="OldPrice" class="form-control mb-3" placeholder="VD: 1500000" />
+                <div class="col-md-6 mb-4">
+                    <label class="section-label"><i class="bi bi-currency-dollar"></i> Giá niêm yết (VND)</label>
+                    <input asp-for="Price" type="number" class="form-control form-control-lux" placeholder="0.00" required />
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="section-label"><i class="bi bi-arrow-down-circle"></i> Giá ưu đãi (VND)</label>
+                    <input asp-for="OldPrice" type="number" class="form-control form-control-lux" placeholder="Để trống nếu không giảm" />
                 </div>
             </div>
 
-            <!-- 🔥 ẢNH -->
-            <div class="row">
-
-                <div class="col-md-6">
-                    <label class="section-title">Ảnh đại diện</label>
-                    <div class="upload-box">
-                        <input type="file" name="thumbnail" class="form-control" />
-                        <small class="text-muted">Chọn 1 ảnh chính</small>
+            <div class="row mb-5">
+                <div class="col-md-6 mb-4">
+                    <label class="section-label"><i class="bi bi-image"></i> Ảnh diện mạo chính</label>
+                    <div class="upload-zone">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                        <input type="file" name="thumbnail" class="form-control form-control-lux opacity-0 position-absolute w-100 h-100 top-0 start-0" style="cursor:pointer" required />
+                        <span class="small opacity-75">Kéo thả hoặc click để chọn ảnh bìa</span>
                     </div>
                 </div>
 
-                <div class="col-md-6">
-                    <label class="section-title">Ảnh chi tiết</label>
-                    <div class="upload-box">
-                        <input type="file" name="files" multiple class="form-control" />
-                        <small class="text-muted">Chọn nhiều ảnh</small>
+                <div class="col-md-6 mb-4">
+                    <label class="section-label"><i class="bi bi-images"></i> Bộ sưu tập chi tiết</label>
+                    <div class="upload-zone">
+                        <i class="bi bi-stack"></i>
+                        <input type="file" name="files" multiple class="form-control form-control-lux opacity-0 position-absolute w-100 h-100 top-0 start-0" style="cursor:pointer" />
+                        <span class="small opacity-75">Chọn nhiều ảnh để tạo Story cho khách sạn</span>
                     </div>
                 </div>
-
             </div>
 
-            <!-- 🔥 MÔ TẢ -->
-            <div class="mt-3">
-                <label class="section-title">Mô tả khách sạn</label>
-                <textarea asp-for="Description" class="form-control" rows="3"
-                          placeholder="Nhập mô tả chi tiết..."></textarea>
+            <div class="mb-5">
+                <label class="section-label"><i class="bi bi-feather"></i> Tuyên ngôn trải nghiệm</label>
+                <textarea asp-for="Description" class="form-control form-control-lux" rows="4" placeholder="Kể một câu chuyện về sự sang trọng tại đây..."></textarea>
             </div>
 
-            <!-- 🔥 TIỆN NGHI -->
-            <div class="mt-4">
-                <label class="section-title">Tiện nghi</label>
+            <label class="section-label"><i class="bi bi-stars"></i> Đặc quyền tiện ích</label>
+            <div class="row g-3">
+                @{
+                    var amenities = new List<(string Prop, string Name, string Icon)> {
+                                ("HasWifi", "Wifi Speed", "bi-wifi"),
+                                ("HasPool", "Infinity Pool", "bi-water"),
+                                ("HasGym", "Fitness", "bi-activity"),
+                                ("HasAirConditioner", "Climate Control", "bi-snow"),
+                                ("HasParking", "Secure Park", "bi-p-circle"),
+                                ("HasRestaurant", "Cuisine", "bi-cup-hot"),
+                                ("HasElevator", "Elevator", "bi-arrow-up-down"),
+                                ("HasReception24h", "24/7 Service", "bi-person-badge")
+                                };
+                }
 
-                <div class="row checkbox-group">
-
-                    <div class="col-md-4">
-                        <label><input asp-for="HasWifi" type="checkbox" /> Wifi</label>
-                        <label><input asp-for="HasPool" type="checkbox" /> Hồ bơi</label>
-                        <label><input asp-for="HasGym" type="checkbox" /> Gym</label>
+                @foreach (var item in amenities)
+                {
+                    <div class="col-md-3 col-6 amenity-item">
+                        <input type="checkbox" name="@item.Prop" id="@item.Prop" class="amenity-check" value="true" />
+                        <input type="hidden" name="@item.Prop" value="false" />
+                        <label for="@item.Prop" class="amenity-btn">
+                            <i class="@item.Icon me-1"></i> @item.Name
+                        </label>
                     </div>
-
-                    <div class="col-md-4">
-                        <label><input asp-for="HasAirConditioner" type="checkbox" /> Máy lạnh</label>
-                        <label><input asp-for="HasParking" type="checkbox" /> Đậu xe</label>
-                        <label><input asp-for="HasRestaurant" type="checkbox" /> Nhà hàng</label>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label><input asp-for="HasElevator" type="checkbox" /> Thang máy</label>
-                        <label><input asp-for="HasReception24h" type="checkbox" /> Lễ tân 24h</label>
-                    </div>
-
-                </div>
+                }
             </div>
 
-            <!-- 🔥 BUTTON -->
-            <div class="mt-4">
-                <button class="btn btn-success w-100 btn-save">
-                    💾 Lưu khách sạn
-                </button>
+            <button type="submit" class="btn-create-estate w-100">
+                <i class="bi bi-check-all me-2"></i> Khởi tạo di sản mới
+            </button>
+
+            <div class="text-center mt-4">
+                <a href="/Admin/Hotel" class="text-muted text-decoration-none small">
+                    <i class="bi bi-chevron-left me-1"></i> Trở lại bộ sưu tập
+                </a>
             </div>
 
         </form>
-
     </div>
-
 </div>

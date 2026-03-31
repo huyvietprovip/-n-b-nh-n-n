@@ -1,109 +1,227 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Imperial Admin Cabinet";
 }
 
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
 <style>
-    body {
-        background: #f4f6f9;
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0f1012;
+        --card-bg: #1a1c1e;
+        --border-gold: rgba(197, 160, 89, 0.2);
     }
 
+    body {
+        background: var(--deep-dark);
+        font-family: 'Montserrat', sans-serif;
+        color: #e0e0e0;
+        overflow-x: hidden;
+    }
+
+    /* 🔥 LUXURY BANNER */
     .admin-banner {
-        height: 260px;
-        background: url("https://images.unsplash.com/photo-1566073771259-6a8506099945") center/cover;
-        border-radius: 15px;
+        height: 350px;
+        background: url("https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=2070") center/cover;
+        border-radius: 0 0 50px 50px;
         position: relative;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: white;
-        margin-bottom: 30px;
+        margin-bottom: -60px; /* Tạo độ đè (overlap) cho các card */
+        box-shadow: 0 15px 35px rgba(0,0,0,0.5);
     }
 
         .admin-banner::after {
             content: "";
             position: absolute;
             inset: 0;
-            background: rgba(0,0,0,0.5);
-            border-radius: 15px;
+            background: linear-gradient(to bottom, rgba(15, 16, 18, 0.4), rgba(15, 16, 18, 0.9));
+            border-radius: 0 0 50px 50px;
         }
 
-        .admin-banner h1 {
-            position: relative;
-            z-index: 2;
-            font-size: 34px;
-            font-weight: bold;
-        }
-
-    .menu-card {
-        background: white;
-        border-radius: 15px;
-        padding: 25px;
+    .admin-banner-content {
+        position: relative;
+        z-index: 2;
         text-align: center;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-        transition: 0.3s;
+    }
+
+    .admin-banner h1 {
+        font-family: 'Cinzel', serif;
+        font-size: clamp(30px, 5vw, 45px);
+        font-weight: 700;
+        letter-spacing: 5px;
+        background: var(--royal-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+    }
+
+    .admin-banner p {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 8px;
+        color: #fff;
+        opacity: 0.8;
+    }
+
+    /* 🔥 LUXURY MENU CARDS */
+    .menu-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-gold);
+        border-radius: 20px;
+        padding: 40px 20px;
+        text-align: center;
+        transition: all 0.5s cubic-bezier(0.2, 1, 0.2, 1);
         text-decoration: none;
-        color: #333;
+        position: relative;
+        overflow: hidden;
+        display: block;
+        height: 100%;
+    }
+
+        /* Hiệu ứng viền vàng chạy khi hover */
+        .menu-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--royal-gold);
+            transform: scaleX(0);
+            transition: 0.5s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-15px);
+            background: #232529;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border-color: var(--text-gold);
+        }
+
+            .menu-card:hover::before {
+                transform: scaleX(1);
+            }
+
+        .menu-card i {
+            font-size: 45px;
+            margin-bottom: 20px;
+            background: var(--royal-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            transition: 0.5s;
+        }
+
+        .menu-card h5 {
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .menu-card .description {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+    .container-luxury {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px 100px;
+    }
+
+    /* Stats Quick View */
+    .quick-stats {
+        display: flex;
+        justify-content: center;
+        gap: 50px;
+        margin-top: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-family: 'Cinzel';
+        font-size: 24px;
+        color: var(--text-gold);
         display: block;
     }
 
-        .menu-card:hover {
-            transform: translateY(-5px);
-            background: #2c7be5;
-            color: white;
-        }
-
-        .menu-card i {
-            font-size: 35px;
-            margin-bottom: 10px;
-            color: #2c7be5;
-        }
-
-        .menu-card:hover i {
-            color: white;
-        }
+    .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        opacity: 0.7;
+    }
 </style>
 
-<div class="container">
-
-    <!-- 🔥 BANNER -->
-    <div class="admin-banner">
-        <h1>🏨 Hệ thống quản lý khách sạn</h1>
+<div class="admin-banner">
+    <div class="admin-banner-content">
+        <p>Imperial Heritage</p>
+        <h1>Executive Dashboard</h1>
+        <div class="quick-stats">
+            <div class="stat-item">
+                <span class="stat-value">124</span>
+                <span class="stat-label">Hotels</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">8.2k</span>
+                <span class="stat-label">Bookings</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">45</span>
+                <span class="stat-label">Active Offers</span>
+            </div>
+        </div>
     </div>
+</div>
 
-    <!-- 🔥 MENU -->
+<div class="container-luxury">
     <div class="row">
-
         <div class="col-md-3 mb-4">
             <a asp-area="Admin" asp-controller="Hotel" asp-action="Index" class="menu-card">
-                <i class="bi bi-building"></i>
-                <h5>Quản lý khách sạn</h5>
+                <i class="bi bi-building-gold"></i>
+                <h5>Real Estate</h5>
+                <span class="description">Quản lý khách sạn</span>
             </a>
         </div>
 
         <div class="col-md-3 mb-4">
             <a asp-area="Admin" asp-controller="User" asp-action="Index" class="menu-card">
-                <i class="bi bi-people"></i>
-                <h5>Quản lý người dùng</h5>
+                <i class="bi bi-person-badge"></i>
+                <h5>Elite Members</h5>
+                <span class="description">Quản lý người dùng</span>
             </a>
         </div>
 
         <div class="col-md-3 mb-4">
             <a asp-area="Admin" asp-controller="Booking" asp-action="Index" class="menu-card">
-                <i class="bi bi-receipt"></i>
-                <h5>Đơn đặt phòng</h5>
+                <i class="bi bi-journal-check"></i>
+                <h5>Reservations</h5>
+                <span class="description">Đơn đặt phòng</span>
             </a>
         </div>
 
         <div class="col-md-3 mb-4">
-            <a asp-area="Admin" asp-controller="Statistic" asp-action="Index" class="menu-card">
-                <i class="bi bi-bar-chart"></i>
-                <h5>Thống kê</h5>
+            <a asp-area="Admin" asp-controller="Voucher" asp-action="Index" class="menu-card">
+                <i class="bi bi-ticket-perforated"></i>
+                <h5>Privilege Store</h5>
+                <span class="description">Kho voucher</span>
             </a>
         </div>
-
     </div>
-
 </div>

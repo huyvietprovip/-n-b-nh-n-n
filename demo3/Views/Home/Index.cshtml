@@ -1,183 +1,291 @@
-﻿@{
-    ViewData["Title"] = "Trang chủ";
+﻿@model IEnumerable<demo3.Models.Hotel>
+
+@{
+    ViewData["Title"] = "Imperial Premium Experience";
 }
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
 <style>
-    body {
-        font-family: 'Poppins', sans-serif;
-        background: #f4f6f9;
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0a0a0b;
+        --border-gold: rgba(197, 160, 89, 0.3);
     }
 
-    .banner {
-        height: 420px;
-        background: url("https://images.unsplash.com/photo-1566073771259-6a8506099945") center/cover;
+    body {
+        font-family: 'Montserrat', sans-serif;
+        background-color: var(--deep-dark);
+        color: white;
+        margin: 0;
+    }
+
+    .hero-banner {
+        height: 80vh;
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-direction: column;
-        color: white;
+        overflow: hidden;
+    }
+
+    .hero-video-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.4);
+        z-index: -1;
+    }
+
+    .hero-content h1 {
+        font-family: 'Cinzel', serif;
+        font-size: clamp(35px, 6vw, 70px);
         text-align: center;
-        border-radius: 10px;
+        background: var(--royal-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 5px;
     }
 
-        .banner h1 {
-            font-size: 40px;
-            margin-bottom: 20px;
+    .section-luxury {
+        padding: 80px 8%;
+        background: var(--deep-dark);
+    }
+
+    .featured-360 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+
+    .heritage-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .imperial-card {
+        height: 480px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 4px;
+        border: 1px solid rgba(255,255,255,0.08);
+        cursor: pointer;
+        background: #000;
+        transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+    }
+
+        .imperial-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--text-gold);
         }
 
-    .search-box {
-        background: white;
-        border-radius: 12px;
-        padding: 10px 20px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        margin-top: 20px;
+    .pan-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        opacity: 0;
+        transition: opacity 1.2s ease;
     }
 
-    .search-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border-right: 1px solid #eee;
-        padding-right: 10px;
+    .static-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        transition: opacity 0.8s ease, transform 1.5s ease;
+        /* Giúp ảnh hiển thị sắc nét hơn khi bị resize */
+        image-rendering: -webkit-optimize-contrast;
     }
 
-        .search-item:last-child {
-            border-right: none;
+    .imperial-card:hover .static-img {
+        opacity: 0;
+        transform: scale(1.1);
+    }
+
+    .imperial-card:hover .pan-container {
+        opacity: 1;
+    }
+
+    .badge-360 {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 10;
+        font-size: 10px;
+        color: var(--text-gold);
+        border: 1px solid var(--border-gold);
+        padding: 5px 12px;
+        border-radius: 20px;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(5px);
+        letter-spacing: 1px;
+    }
+
+    .card-content-luxury {
+        position: absolute;
+        bottom: 30px;
+        left: 30px;
+        z-index: 4;
+        transition: transform 0.5s ease;
+    }
+
+        .card-content-luxury h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 24px;
+            margin: 5px 0 0 0;
+            letter-spacing: 2px;
         }
 
-        .search-item input {
-            border: none;
-            outline: none;
-            font-weight: 600;
-        }
-
-    .btn-search {
-        background: #2c7be5;
-        border: none;
-        border-radius: 8px;
-        width: 60px;
-        height: 45px;
-        color: white;
+    .gradient-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 70%;
+        background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 40%, transparent 100%);
+        z-index: 3;
     }
 
-    .section {
-        padding: 60px 0;
+    .pnlm-load-box, .pnlm-about-msg, .pnlm-orientation-button {
+        display: none !important;
     }
 
-    .section-title {
-        text-align: center;
-        font-size: 28px;
-        font-weight: 700;
+    @@media (max-width: 992px) {
+        .featured-360 {
+            grid-template-columns: 1fr;
+        }
     }
-
-    .scroll-row {
-        display: flex;
-        gap: 20px;
-        overflow-x: auto;
-    }
-
-    .destination-card {
-        min-width: 250px;
-        transition: 0.3s;
-    }
-
-        .destination-card img {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 12px;
-        }
-
-        .destination-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .destination-card h5 {
-            margin-top: 10px;
-            text-align: center;
-            font-weight: 600;
-        }
-
-        .destination-card a {
-            text-decoration: none;
-            color: black;
-        }
 </style>
 
-<!-- 🔥 BANNER -->
-<section class="banner mb-5">
-
-    <h1>Tìm khách sạn tốt nhất cho chuyến đi của bạn</h1>
-
-    <!-- 🔥 SEARCH -->
-    <form asp-controller="Hotel" asp-action="Index" method="get" class="search-box">
-
-        <div class="search-item">
-            <i class="bi bi-geo-alt"></i>
-            <input type="text" name="location" placeholder="Bạn muốn đi đâu?">
-        </div>
-
-        <button type="submit" class="btn-search">
-            🔍
-        </button>
-
-    </form>
-
+<section class="hero-banner">
+    <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?q=80&w=1920" class="hero-video-bg" alt="Hero">
+    <div class="hero-content">
+        <h1>TUYỆT TÁC <br> NGHỈ DƯỠNG</h1>
+    </div>
 </section>
 
-<!-- 🔥 DESTINATION -->
-<section class="section">
-
-    <div class="text-center mb-4">
-        <h2 class="section-title">Điểm đến nổi bật tại Việt Nam</h2>
+<section class="section-luxury">
+    <div class="luxury-heading" style="margin-bottom: 50px;">
+        <h2 style="font-family: 'Cinzel', serif; font-size: 32px; color: var(--text-gold);">Trải Nghiệm Toàn Cảnh</h2>
     </div>
 
-    <div class="text-end mb-3">
-        <a asp-controller="Hotel" asp-action="Index" class="text-primary fw-bold">
-            Xem thêm →
-        </a>
+    <div class="featured-360">
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Đà Nẵng'">
+            <div class="badge-360"><i class="bi bi-arrow-repeat"></i> 360° EXPLORE</div>
+            <img src="https://images.unsplash.com/photo-1559592481-7415fdc75ecf?q=80&w=1200" class="static-img">
+            <div id="pan-danang" class="pan-container"></div>
+            <div class="card-content-luxury">
+                <span style="color: var(--text-gold); font-size: 11px; text-transform: uppercase;">Featured</span>
+                <h3>Đà Nẵng</h3>
+            </div>
+            <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Hạ Long'">
+            <div class="badge-360"><i class="bi bi-arrow-repeat"></i> 360° EXPLORE</div>
+            <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?q=80&w=1200" class="static-img">
+            <div id="pan-halong" class="pan-container"></div>
+            <div class="card-content-luxury">
+                <span style="color: var(--text-gold); font-size: 11px; text-transform: uppercase;">Featured</span>
+                <h3>Hạ Long</h3>
+            </div>
+            <div class="gradient-overlay"></div>
+        </div>
     </div>
 
-    <div class="scroll-row">
-
-        <!-- ĐÀ LẠT -->
-        <div class="destination-card">
-            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Đà Lạt">
-                <img src="https://picsum.photos/400/300?1">
-                <h5>Đà Lạt</h5>
-            </a>
-        </div>
-
-        <!-- ĐÀ NẴNG -->
-        <div class="destination-card">
-            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Đà Nẵng">
-                <img src="https://picsum.photos/400/300?2">
-                <h5>Đà Nẵng</h5>
-            </a>
-        </div>
-
-        <!-- NHA TRANG -->
-        <div class="destination-card">
-            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Nha Trang">
-                <img src="https://picsum.photos/400/300?3">
-                <h5>Nha Trang</h5>
-            </a>
-        </div>
-
-        <!-- PHÚ QUỐC -->
-        <div class="destination-card">
-            <a asp-controller="Hotel" asp-action="Index" asp-route-location="Phú Quốc">
-                <img src="https://picsum.photos/400/300?4">
-                <h5>Phú Quốc</h5>
-            </a>
-        </div>
-
+    <div class="luxury-heading" style="margin-bottom: 40px; border-top: 1px solid var(--border-gold); padding-top: 60px;">
+        <h2 style="font-family: 'Cinzel', serif; font-size: 28px; color: var(--text-gold);">Bộ Sưu Tập Di Sản</h2>
     </div>
 
+    <div class="heritage-grid">
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Đà Lạt'">
+            <img src="/images/home/da-lat.jpeg" class="static-img">
+            <div class="card-content-luxury"><h3>Đà Lạt</h3></div>
+            <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Nha Trang'">
+            <img src="/images/home/nha-trang.jpg" class="static-img">
+            <div class="card-content-luxury"><h3>Nha Trang</h3></div>
+            <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Phú Quốc'">
+            <img src="/images/home/phu-quoc1.jpeg" class="static-img"> <div class="card-content-luxury"><h3>Phú Quốc</h3></div>
+            <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Hà Nội'">
+            <img src="/images/home/ha-noi.jpg" class="static-img">
+            <div class="card-content-luxury"><h3>Hà Nội</h3></div>
+            <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Sài Gòn'">
+            <img src="/images/home/sai-gon.jpg" class="static-img">
+            <div class="card-content-luxury"><h3>Sài Gòn</h3></div>
+            <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Sa Pa'">
+            <img src="/images/home/sa-pa.jpg" class="static-img">
+            <div class="card-content-luxury"><h3>Sa Pa</h3></div>
+            <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Huế'">
+            <img src="/images/home/hue.jpg" class="static-img">
+            <div class="card-content-luxury"><h3>Huế</h3></div>
+            <div class="gradient-overlay"></div>
+        </div>
+    </div>
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const config = {
+            "type": "equirectangular",
+            "autoLoad": true,
+            "autoRotate": -1.5,
+            "showControls": false,
+            "mouseZoom": false,
+            "hfov": 100,
+            "crossOrigin": "anonymous"
+        };
+
+        pannellum.viewer('pan-danang', { ...config, "panorama": "https://pannellum.org/images/alma.jpg" });
+        pannellum.viewer('pan-halong', { ...config, "panorama": "https://pannellum.org/images/cerro-toco-0.jpg" });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.imperial-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(40px)';
+            card.style.transition = 'all 1s cubic-bezier(0.2, 1, 0.3, 1)';
+            observer.observe(card);
+        });
+    });
+</script>
