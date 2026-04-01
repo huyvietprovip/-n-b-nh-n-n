@@ -4,6 +4,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Reservations Management";
 
+    // Nhóm theo ngày Check-in để giữ UI cũ
     var grouped = Model
         .Where(x => x.CheckIn != null)
         .GroupBy(x => x.CheckIn.Value.Date)
@@ -43,7 +44,6 @@
             text-transform: uppercase;
         }
 
-    /* ACCORDION LUXURY */
     .accordion-item {
         background: var(--card-bg) !important;
         border: 1px solid var(--border-gold) !important;
@@ -56,18 +56,12 @@
         background: transparent !important;
         color: white !important;
         font-family: 'Cinzel', serif;
-        letter-spacing: 1px;
         padding: 25px;
-        box-shadow: none !important;
     }
 
         .accordion-button:not(.collapsed) {
             border-bottom: 1px solid var(--border-gold);
             color: var(--text-gold) !important;
-        }
-
-        .accordion-button::after {
-            filter: invert(1) sepia(1) saturate(5) hue-rotate(10deg); /* Biến icon mũi tên thành màu gold */
         }
 
     .badge-count {
@@ -76,41 +70,29 @@
         font-weight: bold;
         border-radius: 50px;
         padding: 5px 15px;
-        font-family: 'Montserrat';
         font-size: 12px;
         margin-left: 15px;
     }
 
-    /* TABLE LUXURY */
     .table {
         color: #d1d1d1 !important;
-        margin-bottom: 0;
     }
 
         .table thead th {
-            background: rgba(197, 160, 89, 0.05) !important;
             color: var(--text-gold) !important;
             text-transform: uppercase;
             font-size: 11px;
             letter-spacing: 2px;
             border-bottom: 1px solid var(--border-gold) !important;
-            padding: 20px;
-        }
-
-        .table tbody td {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            vertical-align: middle;
         }
 
     /* STATUS BADGES */
     .badge-status {
         padding: 6px 12px;
         border-radius: 4px;
-        text-transform: uppercase;
         font-size: 10px;
-        letter-spacing: 1px;
         font-weight: 600;
+        text-transform: uppercase;
     }
 
     .status-pending {
@@ -171,57 +153,52 @@
             color: white;
         }
 
+    .btn-verify {
+        background: rgba(197, 160, 89, 0.1);
+        color: var(--text-gold);
+        border: 1px solid var(--text-gold);
+    }
+
+        .btn-verify:hover {
+            background: var(--text-gold);
+            color: #1a1a1b;
+        }
+
     .btn-disabled {
-        opacity: 0.3;
+        opacity: 0.2;
         cursor: not-allowed;
         border: 1px solid #444;
         color: #444;
     }
 
-    /* CUSTOM SCROLLBAR */
-    ::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: var(--deep-dark);
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: var(--text-gold);
-        border-radius: 10px;
+    .btn-scan-main {
+        background: var(--royal-gold);
+        color: #1a1a1b !important;
+        font-weight: 700;
+        border-radius: 50px;
+        padding: 12px 30px;
+        font-family: 'Cinzel';
+        text-decoration: none;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
     }
 </style>
 
 <div class="container pb-5">
-
     <div class="luxury-header">
         <p style="letter-spacing: 8px; font-size: 12px; color: var(--text-gold);">Imperial Concierge</p>
         <h2>Quản lý đơn đặt phòng</h2>
-    </div>
 
-    <div class="row justify-content-center">
-        <div class="col-md-10">
-            @if (TempData["error"] != null)
-            {
-                <div class="alert alert-danger border-0 shadow-sm" style="background: rgba(220,53,69,0.2); color: #ff8a8a;">
-                    <i class="bi bi-exclamation-octagon me-2"></i> @TempData["error"]
-                </div>
-            }
-
-            @if (TempData["success"] != null)
-            {
-                <div class="alert alert-success border-0 shadow-sm" style="background: rgba(25,135,84,0.2); color: #82ffbf;">
-                    <i class="bi bi-check2-circle me-2"></i> @TempData["success"]
-                </div>
-            }
+        <div class="mt-4">
+            <a asp-action="Scan" class="btn-scan-main">
+                <i class="bi bi-camera-fill me-2"></i> Mở máy quét vé QR
+            </a>
         </div>
     </div>
 
     <div class="row justify-content-center mt-4">
         <div class="col-md-11">
             <div class="accordion" id="bookingAccordion">
-
                 @foreach (var group in grouped)
                 {
                     var date = group.Key;
@@ -245,7 +222,6 @@
                                                 <th>Khách hàng</th>
                                                 <th>Liên hệ</th>
                                                 <th>Lịch trình</th>
-                                                <th>Tổng cộng</th>
                                                 <th>Trạng thái</th>
                                                 <th class="text-center">Thao tác</th>
                                             </tr>
@@ -254,22 +230,13 @@
                                             @foreach (var b in group)
                                             {
                                                 <tr>
+                                                    <td><div style="font-weight: 600; color: white;">@b.Name</div></td>
                                                     <td>
-                                                        <div style="font-weight: 600; color: white;">@b.Name</div>
+                                                        <div style="font-size: 12px; opacity: 0.7;">@b.Email</div>
+                                                        <div style="font-size: 12px; opacity: 0.7;">@b.Phone</div>
                                                     </td>
                                                     <td>
-                                                        <div style="font-size: 13px;"><i class="bi bi-envelope me-2 opacity-50"></i>@b.Email</div>
-                                                        <div style="font-size: 13px;"><i class="bi bi-telephone me-2 opacity-50"></i>@b.Phone</div>
-                                                    </td>
-                                                    <td>
-                                                        <div style="font-size: 13px; font-weight: 500;">
-                                                            @b.CheckIn?.ToString("dd/MM/yyyy")
-                                                            <i class="bi bi-arrow-right mx-1 text-gold"></i>
-                                                            @b.CheckOut?.ToString("dd/MM/yyyy")
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div style="color: var(--text-gold); font-weight: 700;">@b.TotalPrice.ToString("N0") <small>VND</small></div>
+                                                        <div style="font-size: 12px;">@b.CheckIn?.ToString("dd/MM") → @b.CheckOut?.ToString("dd/MM")</div>
                                                     </td>
                                                     <td>
                                                         @if (b.Status == "Pending")
@@ -278,14 +245,17 @@
                                                         }
                                                         else if (b.Status == "Paid")
                                                         {
+
                                                             <span class="badge-status status-paid">Đã thanh toán</span>
                                                         }
                                                         else if (b.Status == "Approved")
                                                         {
-                                                            <span class="badge-status status-approved">Đã duyệt</span>
+
+                                                            <span class="badge-status status-approved">Đã duyệt QR</span>
                                                         }
                                                         else
                                                         {
+
                                                             <span class="badge-status status-rejected">Từ chối</span>
                                                         }
                                                     </td>
@@ -293,7 +263,12 @@
                                                         <div class="d-flex justify-content-center gap-2">
                                                             @if (b.Status == "Paid")
                                                             {
-                                                                <a href="/Admin/Booking/Approve/@b.Id" class="btn-action btn-approve" title="Approve"><i class="bi bi-check-lg"></i></a>
+                                                                <a href="/Admin/Booking/Approve/@b.Id" class="btn-action btn-approve" title="Duyệt & Cấp QR"><i class="bi bi-check-lg"></i></a>
+                                                            }
+                                                            else if (b.Status == "Approved")
+                                                            {
+                                                                @* Nút xem Tool Verify cho đơn này *@
+                                                                <a href="/Admin/Booking/Verify?token=@b.QrCodeToken" class="btn-action btn-verify" title="Kiểm tra Token"><i class="bi bi-qr-code"></i></a>
                                                             }
                                                             else
                                                             {
@@ -302,7 +277,7 @@
 
                                                             @if (b.Status != "Approved" && b.Status != "Rejected")
                                                             {
-                                                                <a href="/Admin/Booking/Reject/@b.Id" class="btn-action btn-reject" title="Reject"><i class="bi bi-x-lg"></i></a>
+                                                                <a href="/Admin/Booking/Reject/@b.Id" class="btn-action btn-reject" title="Từ chối"><i class="bi bi-x-lg"></i></a>
                                                             }
                                                             else
                                                             {

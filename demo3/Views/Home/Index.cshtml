@@ -25,6 +25,7 @@
         margin: 0;
     }
 
+    /* Hero Section */
     .hero-banner {
         height: 80vh;
         position: relative;
@@ -55,6 +56,7 @@
         letter-spacing: 5px;
     }
 
+    /* Layout */
     .section-luxury {
         padding: 80px 8%;
         background: var(--deep-dark);
@@ -73,33 +75,45 @@
         gap: 25px;
     }
 
+    /* Card Cơ bản */
     .imperial-card {
         height: 480px;
         position: relative;
         overflow: hidden;
         border-radius: 4px;
         border: 1px solid rgba(255,255,255,0.08);
-        cursor: pointer;
+        cursor: grab; /* Thay đổi icon chuột để người dùng biết là kéo được */
         background: #000;
-        transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+        transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1), border-color 0.3s;
     }
 
+        .imperial-card:active {
+            cursor: grabbing;
+        }
+
         .imperial-card:hover {
-            transform: translateY(-10px);
             border-color: var(--text-gold);
         }
 
+    /* 360 Viewer Container */
     .pan-container {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        z-index: 1;
+        z-index: 5;
         opacity: 0;
-        transition: opacity 1.2s ease;
+        pointer-events: none; /* Mặc định tắt để không chặn click khi chưa hover */
+        transition: opacity 0.6s ease;
     }
 
+    .imperial-card:hover .pan-container {
+        opacity: 1;
+        pointer-events: auto; /* Kích hoạt tương tác 360 khi hover */
+    }
+
+    /* Ảnh tĩnh */
     .static-img {
         width: 100%;
         height: 100%;
@@ -107,26 +121,24 @@
         position: absolute;
         top: 0;
         left: 0;
-        z-index: 2;
-        transition: opacity 0.8s ease, transform 1.5s ease;
-        /* Giúp ảnh hiển thị sắc nét hơn khi bị resize */
-        image-rendering: -webkit-optimize-contrast;
+        z-index: 1;
+        transition: opacity 0.6s ease, transform 1s ease;
     }
 
     .imperial-card:hover .static-img {
-        opacity: 0;
-        transform: scale(1.1);
+        opacity: 0.3; /* Làm mờ ảnh tĩnh khi ảnh 360 hiện lên */
     }
 
-    .imperial-card:hover .pan-container {
-        opacity: 1;
+    /* Overlays - Quan trọng: pointer-events: none để chuột xuyên qua lớp này */
+    .badge-360, .card-content-luxury, .gradient-overlay {
+        pointer-events: none;
+        z-index: 10;
     }
 
     .badge-360 {
         position: absolute;
         top: 20px;
         right: 20px;
-        z-index: 10;
         font-size: 10px;
         color: var(--text-gold);
         border: 1px solid var(--border-gold);
@@ -141,8 +153,6 @@
         position: absolute;
         bottom: 30px;
         left: 30px;
-        z-index: 4;
-        transition: transform 0.5s ease;
     }
 
         .card-content-luxury h3 {
@@ -150,6 +160,7 @@
             font-size: 24px;
             margin: 5px 0 0 0;
             letter-spacing: 2px;
+            color: white;
         }
 
     .gradient-overlay {
@@ -157,11 +168,11 @@
         bottom: 0;
         left: 0;
         width: 100%;
-        height: 70%;
-        background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 40%, transparent 100%);
-        z-index: 3;
+        height: 50%;
+        background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
     }
 
+    /* Ẩn UI rác của Pannellum */
     .pnlm-load-box, .pnlm-about-msg, .pnlm-orientation-button {
         display: none !important;
     }
@@ -186,9 +197,9 @@
     </div>
 
     <div class="featured-360">
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Đà Nẵng'">
-            <div class="badge-360"><i class="bi bi-arrow-repeat"></i> 360° EXPLORE</div>
-            <img src="https://images.unsplash.com/photo-1559592481-7415fdc75ecf?q=80&w=1200" class="static-img">
+        <div class="imperial-card" data-url="/Hotel?location=Đà Nẵng">
+            <div class="badge-360"><i class="bi bi-arrow-repeat"></i> 360° DRAG TO EXPLORE</div>
+            <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?q=80&w=1200" class="static-img">
             <div id="pan-danang" class="pan-container"></div>
             <div class="card-content-luxury">
                 <span style="color: var(--text-gold); font-size: 11px; text-transform: uppercase;">Featured</span>
@@ -197,8 +208,8 @@
             <div class="gradient-overlay"></div>
         </div>
 
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Hạ Long'">
-            <div class="badge-360"><i class="bi bi-arrow-repeat"></i> 360° EXPLORE</div>
+        <div class="imperial-card" data-url="/Hotel?location=Hạ Long">
+            <div class="badge-360"><i class="bi bi-arrow-repeat"></i> 360° DRAG TO EXPLORE</div>
             <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?q=80&w=1200" class="static-img">
             <div id="pan-halong" class="pan-container"></div>
             <div class="card-content-luxury">
@@ -219,59 +230,62 @@
             <div class="card-content-luxury"><h3>Đà Lạt</h3></div>
             <div class="gradient-overlay"></div>
         </div>
-
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Nha Trang'">
-            <img src="/images/home/nha-trang.jpg" class="static-img">
-            <div class="card-content-luxury"><h3>Nha Trang</h3></div>
-            <div class="gradient-overlay"></div>
-        </div>
-
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Phú Quốc'">
-            <img src="/images/home/phu-quoc1.jpeg" class="static-img"> <div class="card-content-luxury"><h3>Phú Quốc</h3></div>
-            <div class="gradient-overlay"></div>
-        </div>
-
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Hà Nội'">
-            <img src="/images/home/ha-noi.jpg" class="static-img">
-            <div class="card-content-luxury"><h3>Hà Nội</h3></div>
-            <div class="gradient-overlay"></div>
-        </div>
-
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Sài Gòn'">
-            <img src="/images/home/sai-gon.jpg" class="static-img">
-            <div class="card-content-luxury"><h3>Sài Gòn</h3></div>
-            <div class="gradient-overlay"></div>
-        </div>
-
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Sa Pa'">
-            <img src="/images/home/sa-pa.jpg" class="static-img">
-            <div class="card-content-luxury"><h3>Sa Pa</h3></div>
-            <div class="gradient-overlay"></div>
-        </div>
-
-        <div class="imperial-card" onclick="window.location.href='/Hotel?location=Huế'">
-            <img src="/images/home/hue.jpg" class="static-img">
-            <div class="card-content-luxury"><h3>Huế</h3></div>
-            <div class="gradient-overlay"></div>
-        </div>
     </div>
 </section>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // 1. Cấu hình Pannellum
         const config = {
             "type": "equirectangular",
             "autoLoad": true,
-            "autoRotate": -1.5,
+            "autoRotate": -1.0,
             "showControls": false,
             "mouseZoom": false,
+            "draggable": true, // Bật tính năng kéo xoay
             "hfov": 100,
             "crossOrigin": "anonymous"
         };
 
-        pannellum.viewer('pan-danang', { ...config, "panorama": "https://pannellum.org/images/alma.jpg" });
-        pannellum.viewer('pan-halong', { ...config, "panorama": "https://pannellum.org/images/cerro-toco-0.jpg" });
+        // Khởi tạo các viewer
+        pannellum.viewer('pan-danang', {
+            ...config,
+            "panorama": "/images/camera360/aerial-drone-view-chisinau-downtown-panorama-view-multiple-buildings-roads.jpg"
+        });
 
+        pannellum.viewer('pan-halong', {
+            ...config,
+            "panorama": "/images/camera360/aerial-drone-wide-view-brasov-winter-romania-residential-buildings-mountains-low-clouds.jpg"
+        });
+
+        // 2. Xử lý logic Click vs Drag cho các thẻ 360
+        // Ngăn việc click bị nhảy trang khi đang kéo xoay ảnh
+        document.querySelectorAll('.imperial-card[data-url]').forEach(card => {
+            let isDragging = false;
+            let startPos = { x: 0, y: 0 };
+
+            card.addEventListener('mousedown', (e) => {
+                isDragging = false;
+                startPos = { x: e.clientX, y: e.clientY };
+            });
+
+            card.addEventListener('mousemove', (e) => {
+                // Nếu chuột di chuyển quá 5px thì coi là đang kéo (xoay ảnh)
+                if (Math.abs(e.clientX - startPos.x) > 5 || Math.abs(e.clientY - startPos.y) > 5) {
+                    isDragging = true;
+                }
+            });
+
+            card.addEventListener('mouseup', (e) => {
+                // Chỉ chuyển trang nếu không phải là hành động kéo
+                if (!isDragging) {
+                    const url = card.getAttribute('data-url');
+                    if (url) window.location.href = url;
+                }
+            });
+        });
+
+        // 3. Hiệu ứng cuộn trang (Scroll Reveal)
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -284,7 +298,7 @@
         document.querySelectorAll('.imperial-card').forEach(card => {
             card.style.opacity = '0';
             card.style.transform = 'translateY(40px)';
-            card.style.transition = 'all 1s cubic-bezier(0.2, 1, 0.3, 1)';
+            card.style.transition = 'all 0.8s cubic-bezier(0.2, 1, 0.3, 1)';
             observer.observe(card);
         });
     });

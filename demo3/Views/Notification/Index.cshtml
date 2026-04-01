@@ -68,7 +68,16 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
+        border: 1px solid var(--gold);
+        padding: 8px 15px;
+        border-radius: 8px;
+        transition: 0.3s;
     }
+
+        .btn-view-ticket:hover {
+            background: var(--gold);
+            color: white;
+        }
 </style>
 
 <div class="container mt-5">
@@ -81,17 +90,25 @@
             <div class="notif-card">
                 <span class="notif-title">@n.Title</span>
                 <p class="notif-msg">@n.Message</p>
+
                 @if (n.BookingId != null)
                 {
-                    <a asp-controller="Booking" asp-action="Detail" asp-route-id="@n.BookingId" class="btn-view-ticket">
-                        <i class="bi bi-qr-code-scan"></i> Xem vé điện tử & QR Code
+                    <a asp-controller="Notification" asp-action="ViewTicket" asp-route-bookingId="@n.BookingId" class="btn-view-ticket">
+                        <i class="bi bi-qr-code-scan"></i> Nhận vé & Mã QR Check-in
                     </a>
                 }
+
+                <div class="mt-2 text-muted" style="font-size: 11px;">
+                    <i class="bi bi-clock me-1"></i> @n.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                </div>
             </div>
         }
     }
     else
     {
-        <div class="text-center p-5 text-muted">Không có thông báo mới.</div>
+        <div class="text-center p-5 text-muted">
+            <i class="bi bi-mailbox2 display-1 d-block mb-3 opacity-25"></i>
+            Hộp thư của bạn hiện đang trống.
+        </div>
     }
 </div>

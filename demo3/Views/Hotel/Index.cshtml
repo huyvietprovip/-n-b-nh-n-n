@@ -2,6 +2,7 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
 
 <style>
     :root {
@@ -67,7 +68,7 @@
         flex-shrink: 0;
     }
 
-    /* --- SIDEBAR UI (GIỮ NGUYÊN THEO ẢNH CỦA BẠN) --- */
+    /* SIDEBAR FILTER */
     .filter-section {
         background: var(--sidebar-bg);
         border-radius: 25px;
@@ -79,10 +80,8 @@
     }
 
     .filter-title {
-        font-family: 'Poppins', sans-serif;
         font-size: 22px;
         font-weight: 600;
-        color: var(--dark);
         margin-bottom: 25px;
         border-bottom: 2px solid var(--gold);
         padding-bottom: 15px;
@@ -95,7 +94,6 @@
         font-weight: 700;
         font-size: 15px;
         text-transform: uppercase;
-        letter-spacing: 1.5px;
         color: var(--gold);
         margin: 25px 0 15px 0;
         display: block;
@@ -108,14 +106,11 @@
         cursor: pointer;
     }
 
-        .amenity-option input[type="checkbox"] {
+        .amenity-option input {
             width: 20px;
             height: 20px;
-            border: 2px solid #ddd;
-            border-radius: 4px;
             margin-right: 15px;
             accent-color: var(--dark);
-            cursor: pointer;
         }
 
         .amenity-option i {
@@ -124,32 +119,7 @@
             font-size: 18px;
         }
 
-        .amenity-option span {
-            font-size: 15px;
-            color: #444;
-        }
-
-    .btn-apply {
-        background: #1A1A1B;
-        color: var(--gold);
-        width: 100%;
-        padding: 15px;
-        border: none;
-        border-radius: 12px;
-        font-weight: 600;
-        font-size: 16px;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-top: 20px;
-        transition: 0.3s;
-    }
-
-        .btn-apply:hover {
-            background: var(--gold);
-            color: white;
-        }
-
-    /* --- HOTEL CARD NEW UI (DẸP & SAO DỌC) --- */
+    /* HOTEL CARD 360 */
     .hotel-card {
         display: flex;
         background: white;
@@ -171,13 +141,15 @@
         width: 280px;
         height: 100%;
         flex-shrink: 0;
+        position: relative;
+        background: #000;
     }
 
-        .hotel-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+    /* Thumbnail 360 Viewer */
+    .mini-360-viewer {
+        width: 100%;
+        height: 100%;
+    }
 
     .hotel-info {
         flex: 1;
@@ -191,7 +163,6 @@
         font-family: 'Playfair Display', serif;
         font-size: 22px;
         font-weight: 700;
-        margin-bottom: 5px;
     }
 
     .tag {
@@ -204,7 +175,7 @@
         margin-right: 5px;
     }
 
-    /* PHẦN SAO DỌC VÀ GIÁ */
+    /* PRICE & STAR ZONE */
     .price-star-zone {
         width: 170px;
         padding: 20px;
@@ -216,7 +187,7 @@
 
     .star-vertical {
         display: flex;
-        flex-direction: column; /* SAO NẰM DỌC */
+        flex-direction: column;
         gap: 4px;
         color: var(--gold);
         font-size: 10px;
@@ -241,12 +212,6 @@
         color: var(--gold);
     }
 
-    .old-price {
-        font-size: 12px;
-        text-decoration: line-through;
-        color: #bbb;
-    }
-
     .btn-detail {
         background: var(--dark);
         color: white;
@@ -257,12 +222,12 @@
         text-decoration: none;
         margin-top: 10px;
         text-align: center;
-        transition: 0.3s;
     }
 
-        .btn-detail:hover {
-            background: var(--gold);
-        }
+    /* Ẩn logo Pannellum cho sạch card */
+    .pnlm-load-box, .pnlm-about-msg {
+        display: none !important;
+    }
 </style>
 
 <form method="get" class="header-search">
@@ -283,48 +248,26 @@
 
             <span class="filter-group-label">Khoảng giá</span>
             <div class="mb-4">
-                <input type="number" name="minPrice" class="form-control mb-2" style="border-radius: 8px;" placeholder="Từ (VNĐ)" value="@ViewBag.MinPrice">
-                <input type="number" name="maxPrice" class="form-control" style="border-radius: 8px;" placeholder="Đến (VNĐ)" value="@ViewBag.MaxPrice">
+                <input type="number" name="minPrice" class="form-control mb-2" placeholder="Từ (VNĐ)" value="@ViewBag.MinPrice">
+                <input type="number" name="maxPrice" class="form-control" placeholder="Đến (VNĐ)" value="@ViewBag.MaxPrice">
             </div>
 
-            <span class="filter-group-label">Tiện nghi đẳng cấp</span>
-
+            <span class="filter-group-label">Tiện nghi</span>
             <label class="amenity-option">
                 <input type="checkbox" name="wifi" value="true" @(Context.Request.Query["wifi"] == "true" ? "checked" : "")>
-                <i class="bi bi-wifi"></i><span>Wifi miễn phí</span>
+                <i class="bi bi-wifi"></i><span>Wifi</span>
             </label>
-
             <label class="amenity-option">
                 <input type="checkbox" name="pool" value="true" @(Context.Request.Query["pool"] == "true" ? "checked" : "")>
-                <i class="bi bi-water"></i><span>Hồ bơi vô cực</span>
+                <i class="bi bi-water"></i><span>Hồ bơi</span>
             </label>
 
-            <label class="amenity-option">
-                <input type="checkbox" name="gym" value="true" @(Context.Request.Query["gym"] == "true" ? "checked" : "")>
-                <i class="bi bi-activity"></i><span>Trung tâm Gym</span>
-            </label>
-
-            <label class="amenity-option">
-                <input type="checkbox" name="restaurant" value="true" @(Context.Request.Query["restaurant"] == "true" ? "checked" : "")>
-                <i class="bi bi-egg-fried"></i><span>Nhà hàng 5 sao</span>
-            </label>
-
-            <label class="amenity-option">
-                <input type="checkbox" name="parking" value="true" @(Context.Request.Query["parking"] == "true" ? "checked" : "")>
-                <i class="bi bi-p-circle"></i><span>Chỗ đậu xe</span>
-            </label>
-
-            <label class="amenity-option">
-                <input type="checkbox" name="aircon" value="true" @(Context.Request.Query["aircon"] == "true" ? "checked" : "")>
-                <i class="bi bi-wind"></i><span>Điều hòa trung tâm</span>
-            </label>
-
-            <button type="submit" class="btn-apply">Áp dụng bộ lọc</button>
+            <button type="submit" class="btn-apply" style="background: var(--dark); color: var(--gold); width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 600; margin-top: 15px;">ÁP DỤNG</button>
         </form>
     </aside>
 
     <div style="flex: 1;">
-        <h4 style="font-family: 'Playfair Display', serif; margin-bottom: 25px; letter-spacing: 1px;">
+        <h4 style="font-family: 'Playfair Display', serif; margin-bottom: 25px;">
             @(ViewBag.Location != null ? "Điểm đến: " + ViewBag.Location : "Tất cả khách sạn")
         </h4>
 
@@ -332,17 +275,29 @@
         {
             <div class="hotel-card">
                 <div class="hotel-img-wrap">
-                    <img src="@(hotel.ThumbnailUrl ?? "/images/default.jpg")" alt="@hotel.Name">
+                    @if (!string.IsNullOrEmpty(hotel.ThumbnailUrl))
+                    {
+                        var fileName = System.IO.Path.GetFileName(hotel.ThumbnailUrl);
+                        var fullPath = "/images/camera360/" + fileName;
+
+                        <div id="thumb-360-@hotel.Id" class="mini-360-viewer" data-url="@fullPath"></div>
+
+                        <div style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px; z-index: 5; pointer-events: none;">
+                            <i class="bi bi-unity"></i> 360° View
+                        </div>
+                    }
+                    else
+                    {
+                        <img src="/images/default.jpg" style="width:100%; height:100%; object-fit:cover;">
+                    }
                 </div>
 
                 <div class="hotel-info">
                     <h3 class="hotel-name">@hotel.Name</h3>
                     <p class="small text-muted mb-2"><i class="bi bi-geo-alt-fill text-gold"></i> @hotel.Location</p>
-
                     <p class="text-muted small mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                         @hotel.Description
                     </p>
-
                     <div class="amenity-tags">
                         @if (hotel.HasWifi)
                         {
@@ -351,14 +306,6 @@
                         @if (hotel.HasPool)
                         {
                             <span class="tag">Hồ bơi</span>
-                        }
-                        @if (hotel.HasGym)
-                        {
-                            <span class="tag">Gym</span>
-                        }
-                        @if (hotel.HasAirConditioner)
-                        {
-                            <span class="tag">Điều hòa</span>
                         }
                     </div>
                 </div>
@@ -370,12 +317,7 @@
                             <i class="bi bi-star-fill"></i>
                         }
                     </div>
-
                     <div class="price-details">
-                        @if (hotel.OldPrice.HasValue)
-                        {
-                            <span class="old-price">@hotel.OldPrice.Value.ToString("N0")</span>
-                        }
                         <div class="price-value">@hotel.Price.ToString("N0")</div>
                         <span style="font-size: 10px; color: #999;">VND / đêm</span>
                         <a asp-action="Detail" asp-route-id="@hotel.Id" class="btn-detail">CHI TIẾT</a>
@@ -385,3 +327,26 @@
         }
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const viewers = document.querySelectorAll('.mini-360-viewer');
+
+        viewers.forEach((el) => {
+            const imgUrl = el.getAttribute('data-url');
+            const elementId = el.id;
+
+            pannellum.viewer(elementId, {
+                "type": "equirectangular",
+                "panorama": imgUrl,
+                "autoLoad": true,
+                "autoRotate": -1.2,    // Tự xoay chậm để thu hút khách
+                "showControls": false, // Ẩn nút cho gọn card
+                "mouseZoom": false,    // Tránh lỗi cuộn trang
+                "dragHandler": true    // Cho phép khách kéo thử
+            });
+        });
+    });
+</script>

@@ -1,0 +1,278 @@
+﻿@model demo3.Models.Booking
+@{
+    ViewData["Title"] = "Imperial Legend - Royal Pass";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0f1012;
+        --card-bg: #1a1c1e;
+        --border-gold: rgba(197, 160, 89, 0.4);
+    }
+
+    body {
+        background-color: var(--deep-dark);
+        font-family: 'Montserrat', sans-serif;
+        color: #fff;
+    }
+
+    .container-ticket {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    /* Layout Vé Ngang */
+    .luxury-ticket-horizontal {
+        display: flex;
+        width: 100%;
+        max-width: 900px;
+        height: 380px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-gold);
+        border-radius: 20px;
+        position: relative;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    }
+
+    /* Phần Chính (Bên Trái) */
+    .ticket-main {
+        flex: 2;
+        padding: 40px;
+        position: relative;
+        border-right: 2px dashed var(--border-gold);
+    }
+
+    /* Phần Cuống Vé (Bên Phải) */
+    .ticket-stub {
+        flex: 1;
+        background: rgba(0,0,0,0.2);
+        padding: 40px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+        border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;
+    }
+
+    /* Thương hiệu */
+    .brand-section {
+        margin-bottom: 30px;
+    }
+
+    .hotel-name {
+        font-family: 'Cinzel', serif;
+        background: var(--royal-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 5px;
+    }
+
+    /* Thông tin khách hàng */
+    .guest-info {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 20px;
+    }
+
+    .info-box .label {
+        font-size: 10px;
+        color: var(--text-gold);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .info-box .value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    /* Giá tiền nổi bật ở cuống vé */
+    .price-tag {
+        margin: 20px 0;
+    }
+
+    .price-label {
+        font-size: 10px;
+        color: var(--text-gold);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .price-value {
+        font-size: 24px;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    /* QR Code */
+    .qr-box {
+        background: #fff;
+        padding: 10px;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(197, 160, 89, 0.3);
+    }
+
+    /* Các lỗ đục của vé */
+    .notch {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        background: var(--deep-dark);
+        border-radius: 50%;
+        right: -21px;
+        border: 1px solid var(--border-gold);
+        z-index: 2;
+    }
+
+    .notch-top {
+        top: -21px;
+    }
+
+    .notch-bottom {
+        bottom: -21px;
+    }
+
+    /* Nút in vé */
+    .action-area {
+        position: absolute;
+        bottom: -70px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .btn-lux {
+        padding: 10px 25px;
+        border: 1px solid var(--text-gold);
+        color: var(--text-gold);
+        text-decoration: none;
+        font-family: 'Cinzel', serif;
+        font-size: 12px;
+        transition: 0.3s;
+        border-radius: 5px;
+    }
+
+        .btn-lux:hover {
+            background: var(--royal-gold);
+            color: #000;
+        }
+
+    @@media print {
+        .action-area {
+            display: none;
+        }
+
+        body {
+            background: white;
+        }
+
+        .luxury-ticket-horizontal {
+            box-shadow: none;
+            border: 1px solid #000;
+        }
+
+        .notch {
+            display: none;
+        }
+    }
+</style>
+
+<div class="container-ticket">
+    <div class="luxury-ticket-horizontal">
+        <div class="notch notch-top"></div>
+        <div class="notch notch-bottom"></div>
+
+        <div class="ticket-main">
+            <div class="brand-section">
+                <div class="hotel-name">IMPERIAL LEGEND</div>
+                <div style="font-size: 9px; letter-spacing: 3px; color: #888;">OFFICIAL RESIDENT E-TICKET</div>
+            </div>
+
+            <div class="guest-info">
+                <div class="info-box">
+                    <span class="label">Guest Name</span>
+                    <div class="value">@Model.Name.ToUpper()</div>
+                </div>
+                <div class="info-box">
+                    <span class="label">Booking ID</span>
+                    <div class="value">#@Model.Id</div>
+                </div>
+                <div class="info-box mt-4">
+                    <span class="label">Check-In Date</span>
+                    <div class="value">@Model.CheckIn?.ToString("dd MMM, yyyy")</div>
+                </div>
+                <div class="info-box mt-4">
+                    <span class="label">Check-Out Date</span>
+                    <div class="value">@Model.CheckOut?.ToString("dd MMM, yyyy")</div>
+                </div>
+                <div class="info-box mt-4">
+                    <span class="label">Room Category</span>
+                    <div class="value">Luxury Imperial Suite</div>
+                </div>
+                <div class="info-box mt-4">
+                    <span class="label">Status</span>
+                    <div class="value" style="color: #198754;"><i class="bi bi-patch-check-fill me-1"></i> VERIFIED</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ticket-stub">
+            <div class="price-tag">
+                <span class="price-label">Total Amount</span>
+                <div class="price-value">@Model.TotalPrice.ToString("N0") <small style="font-size: 12px;">VND</small></div>
+            </div>
+
+            <div class="qr-box">
+                <div id="qrcode"></div>
+            </div>
+
+            <div style="font-size: 9px; color: #666; margin-top: 10px;">
+                Scan for digital verify
+            </div>
+        </div>
+
+        <div class="action-area">
+            <a href="javascript:window.print()" class="btn-lux"><i class="bi bi-printer me-2"></i> Print Ticket</a>
+            <a href="/" class="btn-lux"><i class="bi bi-house me-2"></i> Home</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    window.onload = function() {
+        var serverIP = "192.168.1.115";
+        var serverPort = "5154";
+        var token = "@Model.QrCodeToken";
+
+        if(token) {
+            var fullUrl = "http://" + serverIP + ":" + serverPort + "/Admin/Booking/Verify?token=" + token;
+            new QRCode(document.getElementById("qrcode"), {
+                text: fullUrl,
+                width: 130,
+                height: 130,
+                colorDark : "#0f1012",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        }
+    };
+</script>

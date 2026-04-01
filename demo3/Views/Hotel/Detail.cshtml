@@ -1,11 +1,12 @@
 ﻿@model demo3.Models.Hotel
 
 @{
-    ViewData["Title"] = "Chi tiết khách sạn Premium";
+    ViewData["Title"] = "Trải nghiệm 360 - " + Model.Name;
 }
 
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
 
 <style>
     :root {
@@ -17,31 +18,10 @@
     body {
         font-family: 'Poppins', sans-serif;
         background-color: var(--soft-bg);
-        background-image: linear-gradient(rgba(244, 241, 233, 0.95), rgba(244, 241, 233, 0.95)), url('https://png.pngtree.com/png-vector/20220613/ourmid/pngtree-dong-son-drum-vietnam-pattern-png-image_5062972.png');
-        background-size: cover, 600px;
-        background-attachment: fixed;
     }
 
-    /* HEADER TITLE */
-    .hotel-header {
-        padding: 40px 0 20px 0;
-    }
-
-        .hotel-header h2 {
-            font-family: 'Playfair Display', serif;
-            font-size: 42px;
-            color: var(--dark);
-            margin-bottom: 10px;
-        }
-
-    .location-tag {
-        color: var(--gold);
-        font-weight: 500;
-        letter-spacing: 1px;
-    }
-
-    /* GALLERY LUXURY */
-    .gallery {
+    /* GALLERY GRID 360 */
+    .gallery-container {
         display: grid;
         grid-template-columns: 2fr 1fr 1fr;
         grid-template-rows: 250px 250px;
@@ -49,65 +29,66 @@
         margin-bottom: 40px;
     }
 
-        .gallery img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 15px;
-            transition: 0.5s ease;
-            border: 1px solid rgba(197, 160, 89, 0.1);
-        }
-
-            .gallery img:hover {
-                transform: scale(1.02);
-                border-color: var(--gold);
-            }
+    .gallery-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 15px;
+        border: 1px solid rgba(197, 160, 89, 0.3);
+        background: #000;
+        height: 100%;
+    }
 
     .main-img {
         grid-row: span 2;
     }
 
-    /* CONTENT CARD */
+    /* CONTAINER CHO PANNÉLLUM */
+    .mini-360-viewer {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* NHÃN 360 CHO TỪNG KHUNG */
+    .vr-label {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        padding: 2px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    /* LỚP PHỦ CHO ẢNH CUỐI */
+    .more-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        z-index: 10;
+        pointer-events: none;
+        font-weight: 600;
+        font-size: 20px;
+    }
+
+    /* INFO CARDS */
     .info-card {
         background: white;
         border-radius: 20px;
         padding: 30px;
         margin-bottom: 25px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-        border: 1px solid rgba(197, 160, 89, 0.15);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     }
 
-        .info-card h5 {
-            font-family: 'Playfair Display', serif;
-            font-size: 22px;
-            margin-bottom: 25px;
-            color: var(--dark);
-            border-left: 4px solid var(--gold);
-            padding-left: 15px;
-        }
-
-    /* AMENITIES */
-    .amenity-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px;
-        font-size: 15px;
-        color: #444;
-        transition: 0.3s;
-    }
-
-        .amenity-item i {
-            color: var(--gold);
-            font-size: 20px;
-        }
-
-        .amenity-item:hover {
-            background: #fdfaf4;
-            border-radius: 10px;
-        }
-
-    /* STICKY BOOKING CARD */
     .booking-card {
         background: var(--dark);
         color: white;
@@ -115,151 +96,104 @@
         padding: 35px;
         position: sticky;
         top: 20px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
         border: 1px solid var(--gold);
-    }
-
-    .old-price {
-        text-decoration: line-through;
-        color: rgba(255,255,255,0.5);
-        font-size: 16px;
-        display: block;
     }
 
     .price {
         color: var(--gold);
         font-size: 32px;
         font-weight: 700;
-        margin-bottom: 5px;
-    }
-
-        .price span {
-            font-size: 14px;
-            font-weight: 300;
-            color: white;
-        }
-
-    .btn-booking {
-        background: var(--gold);
-        color: var(--dark);
-        border: none;
-        padding: 15px;
-        border-radius: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        transition: 0.4s;
-        margin-top: 20px;
-    }
-
-        .btn-booking:hover {
-            background: white;
-            transform: translateY(-3px);
-        }
-
-    .description-text {
-        line-height: 1.8;
-        color: #555;
-        white-space: pre-line;
     }
 </style>
 
-<div class="container mt-2">
-
-    <div class="hotel-header">
-        <span class="location-tag"><i class="bi bi-geo-alt"></i> @Model.Location</span>
-        <h2>@Model.Name</h2>
-        <div style="width: 60px; height: 3px; background: var(--gold); margin-top: 10px;"></div>
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 40px;">@Model.Name</h2>
+        <p class="text-muted"><i class="bi bi-geo-alt"></i> @Model.Location</p>
     </div>
 
-    <div class="gallery">
+    <div class="gallery-container">
         @if (Model.Images != null && Model.Images.Any())
         {
-            <img src="@Model.Images.First().ImageUrl" class="main-img" alt="Main Image" />
+            var total = Model.Images.Count();
+            var displays = Model.Images.Take(5).ToList();
 
-            foreach (var img in Model.Images.Skip(1).Take(5))
+            for (int i = 0; i < displays.Count; i++)
             {
-                <img src="@img.ImageUrl" alt="Hotel Image" />
+                var fileName = System.IO.Path.GetFileName(displays[i].ImageUrl);
+                var fullPath = "/images/camera360/" + fileName;
+                var isLast = (i == 4 && total > 5);
+
+                <div class="gallery-item @(i == 0 ? "main-img" : "")">
+                    <div id="pano-@i" class="mini-360-viewer" data-url="@fullPath"></div>
+
+                    <div class="vr-label"><i class="bi bi-unity"></i> 360°</div>
+
+                    @if (isLast)
+                    {
+                        <div class="more-overlay">
+                            <span>+@(total - 5) Ảnh</span>
+                        </div>
+                    }
+                </div>
             }
-        }
-        else
-        {
-            <img src="/images/default.jpg" class="main-img" style="grid-column: span 3;" />
         }
     </div>
 
     <div class="row">
-
         <div class="col-md-8">
-
             <div class="info-card">
-                <h5>Tiện ích đẳng cấp</h5>
-                <div class="row g-3">
+                <h5 style="border-left: 4px solid var(--gold); padding-left: 15px; font-weight: 600;">Tiện ích</h5>
+                <div class="row mt-4">
                     @if (Model.HasAirConditioner)
                     {
-                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-snow"></i> Máy lạnh</div></div>
-                    }
-                    @if (Model.HasParking)
-                    {
-                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-p-square"></i> Đậu xe</div></div>
-                    }
-                    @if (Model.HasRestaurant)
-                    {
-                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-egg-fried"></i> Nhà hàng</div></div>
-                    }
-                    @if (Model.HasElevator)
-                    {
-                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-arrow-up-square"></i> Thang máy</div></div>
-                    }
-                    @if (Model.HasPool)
-                    {
-                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-water"></i> Hồ bơi</div></div>
+                        <div class="col-4 mb-3"><i class="bi bi-snow text-info"></i> Máy lạnh</div>
                     }
                     @if (Model.HasWifi)
                     {
-                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-wifi"></i> Wifi</div></div>
+                        <div class="col-4 mb-3"><i class="bi bi-wifi text-info"></i> Wifi free</div>
                     }
-                    @if (Model.HasReception24h)
+                    @if (Model.HasPool)
                     {
-                        <div class="col-6 col-lg-4"><div class="amenity-item"><i class="bi bi-person-badge"></i> Lễ tân 24h</div></div>
+                        <div class="col-4 mb-3"><i class="bi bi-water text-info"></i> Hồ bơi</div>
                     }
                 </div>
             </div>
-
             <div class="info-card">
-                <h5>Giới thiệu trải nghiệm</h5>
-                <div class="description-text">
-                    @Model.Description
-                </div>
+                <h5 style="border-left: 4px solid var(--gold); padding-left: 15px; font-weight: 600;">Giới thiệu</h5>
+                <p style="white-space: pre-line; line-height: 1.8;" class="mt-3">@Model.Description</p>
             </div>
-
         </div>
-
         <div class="col-md-4">
             <div class="booking-card text-center">
-                <p style="text-transform: uppercase; font-size: 11px; letter-spacing: 3px; color: var(--gold); margin-bottom: 20px;">Giá ưu đãi hôm nay</p>
-
-                @if (Model.OldPrice != null)
-                {
-                    <div class="old-price">@Model.OldPrice.Value.ToString("N0") VND</div>
-                }
-
-                <div class="price">@Model.Price.ToString("N0") <span>VND / Đêm</span></div>
-
-                <p style="font-size: 13px; opacity: 0.7; margin-top: 10px;">Bao gồm thuế và phí dịch vụ</p>
-
-                <a asp-controller="Booking"
-                   asp-action="Create"
-                   asp-route-hotelId="@Model.Id"
-                   class="btn btn-booking w-100">
-                    <i class="bi bi-calendar-check me-2"></i> Chọn phòng ngay
-                </a>
-
-                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; opacity: 0.6;">
-                    <i class="bi bi-shield-check"></i> Đảm bảo hoàn tiền trong 24h
-                </div>
+                <div class="price">@Model.Price.ToString("N0") <small style="font-size: 14px; color: #fff;">VND/đêm</small></div>
+                <a href="/Booking/Create?hotelId=@Model.Id" class="btn w-100 mt-4 fw-bold py-3" style="background: var(--gold); border-radius: 12px;">ĐẶT PHÒNG NGAY</a>
             </div>
         </div>
-
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+<script>
+    window.addEventListener('load', function() {
+        // Tìm tất cả các khung hình có class mini-360-viewer
+        const viewers = document.querySelectorAll('.mini-360-viewer');
+
+        viewers.forEach((el) => {
+            const imgUrl = el.getAttribute('data-url');
+            const elementId = el.id;
+
+            // Khởi tạo trình xem 360 độc lập cho từng khung
+            pannellum.viewer(elementId, {
+                "type": "equirectangular",
+                "panorama": imgUrl,
+                "autoLoad": true,     // Tự động load ảnh
+                "autoRotate": -1.5,   // Tự động xoay chậm sang trái cho sinh động
+                "showControls": false, // Ẩn các nút điều hướng cho đẹp
+                "mouseZoom": false,    // Tắt zoom chuột để không làm phiền khi cuộn trang
+                "hfov": 100            // Góc nhìn chuẩn
+            });
+        });
+    });
+</script>

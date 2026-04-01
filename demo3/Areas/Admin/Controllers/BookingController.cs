@@ -3,11 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using demo3.DataAccess;
 using demo3.Models;
 using Microsoft.EntityFrameworkCore;
+using demo3.Utilities; // Đảm bảo có namespace này để dùng SD.Role_Admin
 
 namespace demo3.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")] // Chỉ Admin mới vào được trang quản lý
     public class BookingController : Controller
     {
         private readonly ApplicationDbContext _db;
@@ -17,93 +18,96 @@ namespace demo3.Areas.Admin.Controllers
             _db = db;
         }
 
-        // ================= LIST =================
-        public IActionResult Index()
+        // 1. Trang danh sách đơn đặt phòng
+        public async Task<IActionResult> Index()
         {
-            var list = _db.Bookings.ToList();
+            var list = await _db.Bookings.OrderByDescending(x => x.CheckIn).ToListAsync();
             return View(list);
         }
 
-        // ================= APPROVE =================
-        public IActionResult Approve(int id)
+        // 2. TRANG MÁY QUÉT (Cái này bạn đang thiếu dẫn đến lỗi 404)
+        // URL: /Admin/Booking/Scan
+        public IActionResult Scan()
         {
-            var b = _db.Bookings.FirstOrDefault(x => x.Id == id);
-
-            if (b == null)
-                return NotFound();
-
-            // ❌ chưa thanh toán thì không cho duyệt
-            if (b.Status != "Paid")
-            {
-                TempData["error"] = "⚠️ Khách chưa thanh toán!";
-                return RedirectToAction("Index");
-            }
-
-            // ❌ tránh duyệt lại
-            if (b.Status == "Approved")
-            {
-                TempData["error"] = "⚠️ Booking đã được duyệt!";
-                return RedirectToAction("Index");
-            }
-
-            // 🔥 duyệt
-            b.Status = "Approved";
-
-            _db.Entry(b).State = EntityState.Modified;
-
-            // 🎟 GỬI VÉ (CHỈ KHI APPROVE)
-            _db.Notifications.Add(new Notification
-            {
-                UserId = b.UserId,
-                Title = "🎟 Vé đã được xác nhận",
-                Message = $"Booking #{b.Id} đã được duyệt. Vui lòng xuất trình QR khi nhận phòng.",
-                BookingId = b.Id,
-                CreatedAt = DateTime.Now
-            });
-
-            _db.SaveChanges();
-
-            TempData["success"] = "✅ Đã duyệt booking + gửi vé!";
-
-            return RedirectToAction("Index");
+            return View();
         }
 
-        // ================= REJECT =================
-        public IActionResult Reject(int id)
+        // 3. DUYỆT & CẤP MÃ QR
+        [HttpPost] // Nên dùng Post để bảo mật hơn
+        public async Task<IActionResult> Approve(int id)
         {
-            var b = _db.Bookings.FirstOrDefault(x => x.Id == id);
+            var b = await _db.Bookings.FirstOrDefaultAsync(x => x.Id == id);
+            if (b == null) return NotFound();
 
-            if (b == null)
-                return NotFound();
+            // Cho phép duyệt nếu đang chờ (Pending) hoặc đã thanh toán (Paid) tùy logic của bạn
+            b.Status = "Approved";
+            b.QrCodeToken = Guid.NewGuid().ToString();
 
-            // ❌ nếu đã duyệt thì không cho reject
-            if (b.Status == "Approved")
+            var notification = new Notification
             {
-                TempData["error"] = "⚠️ Booking đã duyệt, không thể từ chối!";
-                return RedirectToAction("Index");
+                UserId = b.UserId,
+                Title = "🎟️ Vé điện tử đã sẵn sàng",
+                Message = $"Đơn đặt phòng #{b.Id} hợp lệ. Mã QR của bạn đã được kích hoạt.",
+                BookingId = b.Id,
+                CreatedAt = DateTime.Now
+            };
+
+            _db.Notifications.Add(notification);
+            await _db.SaveChangesAsync();
+
+            TempData["success"] = "✅ Đã duyệt và tạo mã xác thực QR!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // 4. TOOL CHECK THẬT GIẢ (VERIFY)
+        // Link: /Admin/Booking/Verify?token=...
+        [AllowAnonymous] // Quan trọng: Để điện thoại quét không cần đăng nhập lại Admin
+        public async Task<IActionResult> Verify(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                ViewBag.Status = "Invalid";
+                return View(null);
             }
 
-            // 🔥 từ chối
+            var booking = await _db.Bookings.FirstOrDefaultAsync(x => x.QrCodeToken == token);
+
+            if (booking == null)
+            {
+                ViewBag.Status = "Fake"; // Vé giả
+                return View(null);
+            }
+
+            if (booking.Status != "Approved")
+            {
+                ViewBag.Status = "InvalidStatus"; // Có trong DB nhưng trạng thái sai
+                ViewBag.CurrentStatus = booking.Status;
+                return View(booking);
+            }
+
+            ViewBag.Status = "Valid"; // Vé thật
+            return View(booking);
+        }
+
+        // 5. TỪ CHỐI ĐƠN
+        public async Task<IActionResult> Reject(int id)
+        {
+            var b = await _db.Bookings.FirstOrDefaultAsync(x => x.Id == id);
+            if (b == null) return NotFound();
+
             b.Status = "Rejected";
+            b.QrCodeToken = null;
 
-            _db.Entry(b).State = EntityState.Modified;
-
-            // ❌ KHÔNG GỬI VÉ
-            // ✔ chỉ gửi thông báo từ chối
             _db.Notifications.Add(new Notification
             {
                 UserId = b.UserId,
-                Title = "❌ Đặt phòng bị từ chối",
-                Message = $"Booking #{b.Id} đã bị từ chối. Vui lòng thử lại hoặc liên hệ hỗ trợ.",
-                BookingId = b.Id,
+                Title = "❌ Đơn đặt phòng bị từ chối",
+                Message = $"Đơn #{b.Id} không được chấp nhận.",
                 CreatedAt = DateTime.Now
             });
 
-            _db.SaveChanges();
-
-            TempData["success"] = "❌ Đã từ chối booking!";
-
-            return RedirectToAction("Index");
+            await _db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

@@ -3,8 +3,23 @@ using demo3.Models;
 using demo3.Utilities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http.Features;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ================= 1. CẤU HÌNH GIỚI HẠN UPLOAD (FIX LỖI RESET) =================
+// Tăng giới hạn cho Kestrel (Server chạy ứng dụng)
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 100 * 1024 * 1024; // 100 MB
+});
+
+// Tăng giới hạn cho Form Options (Dành cho upload ảnh qua Form)
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.ValueLengthLimit = int.MaxValue;
+    options.MultipartBodyLengthLimit = 100 * 1024 * 1024; // 100 MB
+});
 
 // ================= DB =================
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

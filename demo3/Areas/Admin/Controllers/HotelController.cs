@@ -12,6 +12,7 @@ namespace demo3.Areas.Admin.Controllers
     {
         private readonly ApplicationDbContext _db;
         private readonly IWebHostEnvironment _env;
+        private readonly string _subFolder = Path.Combine("images", "camera360");
 
         public HotelController(ApplicationDbContext db, IWebHostEnvironment env)
         {
@@ -19,180 +20,113 @@ namespace demo3.Areas.Admin.Controllers
             _env = env;
         }
 
-        // ================= LIST =================
-        public IActionResult Index()
-        {
-            var hotels = _db.Hotels.ToList();
-            return View(hotels);
-        }
+        public IActionResult Index() => View(_db.Hotels.ToList());
 
-        // ================= DETAIL =================
-        public IActionResult Detail(int id)
-        {
-            var hotel = _db.Hotels
-                .Include(h => h.Images)
-                .FirstOrDefault(h => h.Id == id);
-
-            if (hotel == null)
-                return NotFound();
-
-            return View(hotel);
-        }
-
-        // ================= CREATE =================
-        public IActionResult Create()
-        {
-            return View();
-        }
+        public IActionResult Create() => View();
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Hotel obj, IFormFile thumbnail, List<IFormFile> files)
+        public IActionResult Create(Hotel obj, IFormFile thumbnailFile, List<IFormFile> galleryFiles)
         {
-            if (!ModelState.IsValid)
-                return View(obj);
+            if (!ModelState.IsValid) return View(obj);
 
-            string uploadFolder = Path.Combine(_env.WebRootPath, "images");
-
-            if (!Directory.Exists(uploadFolder))
-                Directory.CreateDirectory(uploadFolder);
-
-            // 🔥 thumbnail
-            if (thumbnail != null && thumbnail.Length > 0)
+            // 1. Lưu Ảnh đại diện 360 chính
+            if (thumbnailFile != null)
             {
-                string fileName = Guid.NewGuid() + Path.GetExtension(thumbnail.FileName);
-                string filePath = Path.Combine(uploadFolder, fileName);
+                obj.ThumbnailUrl = SaveFile(thumbnailFile);
+            }
 
-                using var stream = new FileStream(filePath, FileMode.Create);
-                thumbnail.CopyTo(stream);
-
-                obj.ThumbnailUrl = "/images/" + fileName;
+            // 2. Lưu bộ sưu tập ảnh 360 chi tiết
+            if (galleryFiles != null && galleryFiles.Count > 0)
+            {
+                obj.Images = new List<HotelImage>();
+                foreach (var file in galleryFiles)
+                {
+                    obj.Images.Add(new HotelImage { ImageUrl = SaveFile(file) });
+                }
             }
 
             _db.Hotels.Add(obj);
             _db.SaveChanges();
-
-            // 🔥 gallery
-            if (files != null && files.Count > 0)
-            {
-                foreach (var file in files)
-                {
-                    if (file.Length > 0)
-                    {
-                        string fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
-                        string filePath = Path.Combine(uploadFolder, fileName);
-
-                        using var stream = new FileStream(filePath, FileMode.Create);
-                        file.CopyTo(stream);
-
-                        _db.HotelImages.Add(new HotelImage
-                        {
-                            HotelId = obj.Id,
-                            ImageUrl = "/images/" + fileName
-                        });
-                    }
-                }
-
-                _db.SaveChanges();
-            }
-
-            return RedirectToAction("Index");
+            return RedirectToAction(nameof(Index));
         }
 
-        // ================= EDIT =================
         public IActionResult Edit(int id)
         {
-            var hotel = _db.Hotels
-                .Include(h => h.Images)
-                .FirstOrDefault(h => h.Id == id);
-
+            var hotel = _db.Hotels.Include(h => h.Images).FirstOrDefault(h => h.Id == id);
             if (hotel == null) return NotFound();
-
             return View(hotel);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(Hotel obj, IFormFile thumbnail, List<IFormFile> files)
+        public IActionResult Edit(Hotel obj, IFormFile thumbnailFile, List<IFormFile> galleryFiles)
         {
-            var hotel = _db.Hotels
-                .Include(h => h.Images)
-                .FirstOrDefault(h => h.Id == obj.Id);
-
+            var hotel = _db.Hotels.Include(h => h.Images).FirstOrDefault(h => h.Id == obj.Id);
             if (hotel == null) return NotFound();
 
-            string uploadFolder = Path.Combine(_env.WebRootPath, "images");
-
-            if (!Directory.Exists(uploadFolder))
-                Directory.CreateDirectory(uploadFolder);
-
-            // 🔥 UPDATE DATA
+            // Cập nhật thông tin cơ bản
             hotel.Name = obj.Name;
             hotel.Location = obj.Location;
             hotel.Price = obj.Price;
             hotel.OldPrice = obj.OldPrice;
             hotel.Description = obj.Description;
-
             hotel.HasWifi = obj.HasWifi;
             hotel.HasPool = obj.HasPool;
             hotel.HasGym = obj.HasGym;
-            hotel.HasRestaurant = obj.HasRestaurant;
-            hotel.HasParking = obj.HasParking;
             hotel.HasAirConditioner = obj.HasAirConditioner;
-            hotel.HasElevator = obj.HasElevator;
+            hotel.HasParking = obj.HasParking;
+            hotel.HasRestaurant = obj.HasRestaurant;
             hotel.HasReception24h = obj.HasReception24h;
 
-            // 🔥 UPDATE THUMBNAIL
-            if (thumbnail != null && thumbnail.Length > 0)
+            // 3. Cập nhật Ảnh đại diện mới
+            if (thumbnailFile != null)
             {
-                string fileName = Guid.NewGuid() + Path.GetExtension(thumbnail.FileName);
-                string filePath = Path.Combine(uploadFolder, fileName);
-
-                using var stream = new FileStream(filePath, FileMode.Create);
-                thumbnail.CopyTo(stream);
-
-                hotel.ThumbnailUrl = "/images/" + fileName;
+                DeleteFile(hotel.ThumbnailUrl);
+                hotel.ThumbnailUrl = SaveFile(thumbnailFile);
             }
 
-            // 🔥 ADD ẢNH CHI TIẾT
-            if (files != null && files.Count > 0)
+            // 4. Cập nhật Gallery mới (Xóa cũ thêm mới)
+            if (galleryFiles != null && galleryFiles.Count > 0)
             {
-                foreach (var file in files)
+                if (hotel.Images != null)
                 {
-                    if (file.Length > 0)
-                    {
-                        string fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
-                        string filePath = Path.Combine(uploadFolder, fileName);
+                    foreach (var img in hotel.Images) DeleteFile(img.ImageUrl);
+                    hotel.Images.Clear();
+                }
+                else { hotel.Images = new List<HotelImage>(); }
 
-                        using var stream = new FileStream(filePath, FileMode.Create);
-                        file.CopyTo(stream);
-
-                        _db.HotelImages.Add(new HotelImage
-                        {
-                            HotelId = hotel.Id,
-                            ImageUrl = "/images/" + fileName
-                        });
-                    }
+                foreach (var file in galleryFiles)
+                {
+                    hotel.Images.Add(new HotelImage { ImageUrl = SaveFile(file) });
                 }
             }
 
             _db.SaveChanges();
-
-            return RedirectToAction("Index");
+            return RedirectToAction(nameof(Index));
         }
 
-        // ================= DELETE =================
-        public IActionResult Delete(int id)
+        private string SaveFile(IFormFile file)
         {
-            var hotel = _db.Hotels.Find(id);
+            string uploadPath = Path.Combine(_env.WebRootPath, _subFolder);
+            if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
 
-            if (hotel == null)
-                return NotFound();
+            string fileName = "VR360_" + Guid.NewGuid() + Path.GetExtension(file.FileName);
+            string filePath = Path.Combine(uploadPath, fileName);
 
-            _db.Hotels.Remove(hotel);
-            _db.SaveChanges();
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                file.CopyTo(stream);
+            }
+            // SỬA TẠI ĐÂY: Bỏ dấu "/" ở đầu để lưu là "images/camera360/tên_file.jpg"
+            return _subFolder.Replace("\\", "/") + "/" + fileName;
+        }
 
-            return RedirectToAction("Index");
+        private void DeleteFile(string? path)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            var fullPath = Path.Combine(_env.WebRootPath, path.TrimStart('/'));
+            if (System.IO.File.Exists(fullPath)) System.IO.File.Delete(fullPath);
         }
     }
 }

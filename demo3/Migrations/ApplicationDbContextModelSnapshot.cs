@@ -259,6 +259,9 @@ namespace demo3.Migrations
                     b.Property<string>("Phone")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("QrCodeToken")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -311,6 +314,9 @@ namespace demo3.Migrations
 
                     b.Property<bool>("HasWifi")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Image360Url")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Location")
                         .IsRequired()

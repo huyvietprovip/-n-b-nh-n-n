@@ -28,5 +28,6 @@ namespace demo3.Models
 
         // 🔥 THÊM DÒNG NÀY
         public int? VoucherId { get; set; }
+        public string? QrCodeToken { get; set; }
     }
 }

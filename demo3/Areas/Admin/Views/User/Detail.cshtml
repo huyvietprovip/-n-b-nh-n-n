@@ -1,58 +1,183 @@
 ﻿@model demo3.Models.ApplicationUser
 
 @{
-    ViewData["Title"] = "Thông tin người dùng";
+    ViewData["Title"] = "Imperial Member Profile";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
 
-        <div class="card shadow border-0">
+<style>
+    :root {
+        --royal-gold: linear-gradient(135deg, #C5A059 0%, #F1D299 50%, #C5A059 100%);
+        --text-gold: #D4AF37;
+        --deep-dark: #0a0a0b;
+        --glass: rgba(255, 255, 255, 0.03);
+        --border-gold: rgba(197, 160, 89, 0.2);
+    }
 
-            <!-- HEADER -->
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">👁️ Thông tin người dùng</h5>
-            </div>
+    body {
+        background-color: var(--deep-dark);
+        font-family: 'Montserrat', sans-serif;
+        color: #e0e0e0;
+        /* Thêm background mờ phía sau cho sang trọng */
+        background-image: radial-gradient(circle at 50% -20%, #1a1a1d 0%, #0a0a0b 80%);
+        min-height: 100vh;
+    }
 
-            <!-- BODY -->
-            <div class="card-body">
+    .profile-container {
+        padding-top: 100px;
+        padding-bottom: 100px;
+    }
 
-                <div class="row mb-3">
-                    <div class="col-4 text-muted">Email</div>
-                    <div class="col-8 fw-bold">@Model.Email</div>
+    .luxury-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-gold);
+        border-radius: 0; /* Vuông vức kiểu kiến trúc luxury */
+        position: relative;
+        overflow: hidden;
+        padding: 40px;
+    }
+
+        /* Hiệu ứng góc vàng trang trí */
+        .luxury-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50px;
+            height: 50px;
+            border-top: 2px solid #C5A059;
+            border-left: 2px solid #C5A059;
+        }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+        .profile-header h2 {
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: var(--royal-gold);
+            -webkit-background-clip: text;
+            -webkit-fill-color: transparent;
+            color: var(--text-gold); /* Fallback */
+            margin-bottom: 10px;
+        }
+
+    .header-divider {
+        width: 100px;
+        height: 1px;
+        background: var(--royal-gold);
+        margin: 0 auto;
+    }
+
+    .info-label {
+        font-family: 'Cinzel', serif;
+        color: var(--text-gold);
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        font-weight: 200;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        padding-bottom: 10px;
+        margin-bottom: 25px;
+        color: #fff;
+    }
+
+    .btn-imperial {
+        background: transparent;
+        border: 1px solid var(--text-gold);
+        color: var(--text-gold);
+        font-family: 'Cinzel', serif;
+        padding: 10px 30px;
+        letter-spacing: 2px;
+        transition: all 0.4s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-imperial:hover {
+            background: var(--royal-gold);
+            color: #000;
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(197, 160, 89, 0.3);
+        }
+
+    .avatar-placeholder {
+        width: 80px;
+        height: 80px;
+        border: 1px solid var(--text-gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        color: var(--text-gold);
+        font-size: 2rem;
+    }
+</style>
+
+<div class="container profile-container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="luxury-card shadow-lg">
+
+                <div class="profile-header">
+                    <div class="avatar-placeholder">
+                        <i class="bi bi-person-workspace"></i>
+                    </div>
+                    <h2>Hồ Sơ Thành Viên</h2>
+                    <div class="header-divider"></div>
+                    <p class="text-muted mt-3 small" style="letter-spacing: 3px;">IMPERIAL PRIVILEGE</p>
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-4 text-muted">UserName</div>
-                    <div class="col-8 fw-bold">@Model.UserName</div>
+                <div class="row px-md-4">
+                    <div class="col-md-6">
+                        <div class="info-label">Tài khoản</div>
+                        <div class="info-value">@Model.UserName</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-label">Email liên hệ</div>
+                        <div class="info-value">@Model.Email</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-label">Danh xưng</div>
+                        <div class="info-value">@Model.FullName</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-label">Tuổi</div>
+                        <div class="info-value">@Model.Age</div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="info-label">Địa chỉ đăng ký</div>
+                        <div class="info-value" style="border: none;">@Model.Address</div>
+                    </div>
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-4 text-muted">Họ tên</div>
-                    <div class="col-8 fw-bold">@Model.FullName</div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-4 text-muted">Địa chỉ</div>
-                    <div class="col-8 fw-bold">@Model.Address</div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-4 text-muted">Tuổi</div>
-                    <div class="col-8 fw-bold">@Model.Age</div>
-                </div>
-
-                <!-- BUTTON -->
-                <div class="text-end mt-4">
-                    <a asp-action="Index" class="btn btn-secondary">
-                        ← Quay lại
+                <div class="text-center mt-5">
+                    <a asp-action="Index" class="btn-imperial">
+                        <i class="bi bi-arrow-left me-2"></i> Trở về
                     </a>
                 </div>
 
             </div>
 
+            <p class="text-center mt-4 text-muted" style="font-size: 0.7rem; letter-spacing: 2px;">
+                &copy; 2026 IMPERIAL HOTEL GROUP - PREMIUM EXPERIENCE
+            </p>
         </div>
-
     </div>
 </div>

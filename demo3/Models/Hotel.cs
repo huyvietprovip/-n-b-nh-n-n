@@ -36,5 +36,6 @@ namespace demo3.Models
 
         // 🔥 ảnh chi tiết
         public List<HotelImage>? Images { get; set; }
+        public string? Image360Url { get; set; }
     }
 }
