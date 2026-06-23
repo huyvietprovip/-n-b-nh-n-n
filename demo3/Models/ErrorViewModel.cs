@@ -1,9 +1,8 @@
-namespace demo3.Models
+﻿namespace demo3.Models
 {
     public class ErrorViewModel
     {
         public string? RequestId { get; set; }
-
         public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
     }
 }

@@ -1,0 +1,510 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = null;
+    var overview = ViewBag.Overview as demo3.Models.AdminOverviewViewModel;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - HealthCare Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        .admin-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 220px;
+            background: #fff;
+            border-right: 1px solid var(--border-soft);
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .admin-sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 22px;
+            color: #374151;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+            .admin-sidebar-item:hover {
+                background: #F4F7F6;
+            }
+
+            .admin-sidebar-item.active {
+                background: #EAF3FE;
+                color: #2563EB;
+                border-left-color: #2563EB;
+                font-weight: 600;
+            }
+
+        .admin-content {
+            flex: 1;
+            padding: 28px;
+            background: var(--bg-soft);
+        }
+
+        .admin-tab-pane {
+            display: none;
+        }
+
+            .admin-tab-pane.active {
+                display: block;
+            }
+
+        .admin-card {
+            background: #fff;
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .stat-mini {
+            background: #fff;
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+            .stat-mini .num {
+                font-size: 26px;
+                font-weight: 700;
+                color: #111827;
+            }
+
+            .stat-mini .lbl {
+                font-size: 12.5px;
+                color: var(--text-muted);
+            }
+    </style>
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <div class="px-3 mb-3">
+                <div class="brand-title">HealthCare Pro</div>
+                <small class="text-muted">Quản trị viên</small>
+            </div>
+
+            <div class="admin-sidebar-item active" data-tab="overview">
+                <i class="bi bi-grid-1x2-fill"></i> Tổng quan
+            </div>
+            <div class="admin-sidebar-item" data-tab="patients">
+                <i class="bi bi-people-fill"></i> Bệnh nhân
+            </div>
+            <div class="admin-sidebar-item" data-tab="drugs">
+                <i class="bi bi-capsule"></i> Thuốc
+            </div>
+            <div class="admin-sidebar-item" data-tab="reports">
+                <i class="bi bi-file-earmark-text-fill"></i> Báo cáo
+            </div>
+
+            <form asp-controller="Account" asp-action="Logout" method="post" class="px-3 mt-4">
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </form>
+        </aside>
+
+        <main class="admin-content">
+
+            <!-- TAB: TỔNG QUAN -->
+            <div class="admin-tab-pane active" id="tab-overview">
+                <h5 class="fw-bold mb-3">Tổng quan hệ thống</h5>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="stat-mini">
+                            <div class="num">@overview?.TotalPatients</div>
+                            <div class="lbl">Tổng bệnh nhân</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-mini">
+                            <div class="num">@overview?.TotalDrugs</div>
+                            <div class="lbl">Tổng số thuốc</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-mini">
+                            <div class="num">@overview?.TotalInteractionChecks</div>
+                            <div class="lbl">Lượt kiểm tra tương tác</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-mini">
+                            <div class="num">@overview?.WarningsFoundCount</div>
+                            <div class="lbl">Lượt phát hiện cảnh báo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: BỆNH NHÂN -->
+            <div class="admin-tab-pane" id="tab-patients">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Danh sách bệnh nhân</h5>
+                </div>
+                <div class="admin-card">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>Số điện thoại</th>
+                                <th>Nhịp tim / Huyết áp</th>
+                                <th class="text-end">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientTableBody">
+                            <tr><td colspan="5" class="text-center text-muted py-4">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: THUỐC -->
+            <div class="admin-tab-pane" id="tab-drugs">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Danh mục thuốc</h5>
+                    <button class="btn btn-success btn-sm" onclick="openCreateDrugModal()">
+                        <i class="bi bi-plus-lg"></i> Thêm thuốc
+                    </button>
+                </div>
+                <div class="admin-card">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên thuốc</th>
+                                <th>Hoạt chất</th>
+                                <th class="text-end">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drugTableBody">
+                            <tr><td colspan="4" class="text-center text-muted py-4">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: BÁO CÁO -->
+            <div class="admin-tab-pane" id="tab-reports">
+                <h5 class="fw-bold mb-3">Lịch sử kiểm tra tương tác (50 gần nhất)</h5>
+                <div class="admin-card">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>User Id</th>
+                                <th>Hành động</th>
+                                <th>Thời gian</th>
+                                <th>Kết quả</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                            <tr><td colspan="4" class="text-center text-muted py-4">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL: SỬA BỆNH NHÂN -->
+    <div class="modal fade" id="editPatientModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sửa thông tin bệnh nhân</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editPatientId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Họ và tên</label>
+                        <input type="text" id="editPatientFullName" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="text" id="editPatientPhone" class="form-control" />
+                    </div>
+
+                    <hr />
+                    <div class="fw-semibold mb-2">Chỉ số sức khỏe (sẽ lưu thành 1 bản ghi mới)</div>
+
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label">Nhịp tim (bpm)</label>
+                            <input type="number" id="editHeartRate" class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Huyết áp (mmHg)</label>
+                            <input type="text" id="editBloodPressure" class="form-control" placeholder="120/80" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Cân nặng (kg)</label>
+                            <input type="number" step="0.1" id="editWeight" class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Nhiệt độ (°C)</label>
+                            <input type="number" step="0.1" id="editTemperature" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success" onclick="savePatient()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: THÊM/SỬA THUỐC -->
+    <div class="modal fade" id="drugModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="drugModalTitle">Thêm thuốc</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="drugId" />
+                    <div class="mb-3">
+                        <label class="form-label">Tên thuốc</label>
+                        <input type="text" id="drugName" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hoạt chất</label>
+                        <input type="text" id="drugActiveIngredient" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success" onclick="saveDrug()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ============ CHUYỂN TAB ============
+        document.querySelectorAll('.admin-sidebar-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.admin-sidebar-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
+
+                item.classList.add('active');
+                const tab = item.getAttribute('data-tab');
+                document.getElementById('tab-' + tab).classList.add('active');
+
+                if (tab === 'patients') loadPatients();
+                if (tab === 'drugs') loadDrugs();
+                if (tab === 'reports') loadReports();
+            });
+        });
+
+        // ============ BỆNH NHÂN ============
+        async function loadPatients() {
+            const res = await fetch('/Admin/GetPatients');
+            const data = await res.json();
+            const body = document.getElementById('patientTableBody');
+
+            if (!data.length) {
+                body.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Chưa có bệnh nhân nào.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = data.map(p => `
+                <tr>
+                    <td>${p.fullName || '(chưa có tên)'}</td>
+                    <td>${p.email}</td>
+                    <td>${p.phoneNumber || '-'}</td>
+                    <td>${p.heartRate || 0} bpm / ${p.bloodPressure || '-'}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary" onclick='openEditPatient(${JSON.stringify(p)})'>
+                            <i class="bi bi-pencil"></i> Sửa
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deletePatient('${p.id}')">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openEditPatient(p) {
+            document.getElementById('editPatientId').value = p.id;
+            document.getElementById('editPatientFullName').value = p.fullName;
+            document.getElementById('editPatientPhone').value = p.phoneNumber || '';
+            document.getElementById('editHeartRate').value = p.heartRate || '';
+            document.getElementById('editBloodPressure').value = p.bloodPressure || '';
+            document.getElementById('editWeight').value = p.weight || '';
+            document.getElementById('editTemperature').value = p.temperature || '';
+            new bootstrap.Modal(document.getElementById('editPatientModal')).show();
+        }
+
+        async function savePatient() {
+            const body = new URLSearchParams({
+                Id: document.getElementById('editPatientId').value,
+                FullName: document.getElementById('editPatientFullName').value,
+                PhoneNumber: document.getElementById('editPatientPhone').value,
+                HeartRate: document.getElementById('editHeartRate').value || 0,
+                BloodPressure: document.getElementById('editBloodPressure').value,
+                Weight: document.getElementById('editWeight').value || 0,
+                Temperature: document.getElementById('editTemperature').value || 0
+            });
+
+            const res = await fetch('/Admin/EditPatient', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                bootstrap.Modal.getInstance(document.getElementById('editPatientModal')).hide();
+                loadPatients();
+            } else {
+                alert(result.message || 'Có lỗi xảy ra.');
+            }
+        }
+
+        async function deletePatient(id) {
+            if (!confirm('Xóa bệnh nhân này?')) return;
+
+            const res = await fetch('/Admin/DeletePatient', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ id })
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                loadPatients();
+            } else {
+                alert(result.message || 'Có lỗi xảy ra.');
+            }
+        }
+
+        // ============ THUỐC ============
+        async function loadDrugs() {
+            const res = await fetch('/Admin/GetDrugs');
+            const data = await res.json();
+            const body = document.getElementById('drugTableBody');
+
+            if (!data.length) {
+                body.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Chưa có thuốc nào.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = data.map(d => `
+                <tr>
+                    <td>${d.id}</td>
+                    <td>${d.name}</td>
+                    <td>${d.activeIngredient || '-'}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary" onclick='openEditDrugModal(${JSON.stringify(d)})'>
+                            <i class="bi bi-pencil"></i> Sửa
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteDrug(${d.id})">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openCreateDrugModal() {
+            document.getElementById('drugModalTitle').textContent = 'Thêm thuốc';
+            document.getElementById('drugId').value = '';
+            document.getElementById('drugName').value = '';
+            document.getElementById('drugActiveIngredient').value = '';
+            new bootstrap.Modal(document.getElementById('drugModal')).show();
+        }
+
+        function openEditDrugModal(d) {
+            document.getElementById('drugModalTitle').textContent = 'Sửa thuốc';
+            document.getElementById('drugId').value = d.id;
+            document.getElementById('drugName').value = d.name;
+            document.getElementById('drugActiveIngredient').value = d.activeIngredient || '';
+            new bootstrap.Modal(document.getElementById('drugModal')).show();
+        }
+
+        async function saveDrug() {
+            const id = document.getElementById('drugId').value;
+            const body = new URLSearchParams({
+                Id: id || 0,
+                Name: document.getElementById('drugName').value,
+                ActiveIngredient: document.getElementById('drugActiveIngredient').value
+            });
+
+            const url = id ? '/Admin/EditDrug' : '/Admin/CreateDrug';
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                bootstrap.Modal.getInstance(document.getElementById('drugModal')).hide();
+                loadDrugs();
+            } else {
+                alert(result.message || 'Có lỗi xảy ra.');
+            }
+        }
+
+        async function deleteDrug(id) {
+            if (!confirm('Xóa thuốc này?')) return;
+
+            const res = await fetch('/Admin/DeleteDrug', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ id })
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                loadDrugs();
+            } else {
+                alert(result.message || 'Có lỗi xảy ra.');
+            }
+        }
+
+        // ============ BÁO CÁO ============
+        async function loadReports() {
+            const res = await fetch('/Admin/GetReportLogs');
+            const data = await res.json();
+            const body = document.getElementById('reportTableBody');
+
+            if (!data.length) {
+                body.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Chưa có lịch sử kiểm tra.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = data.map(r => `
+                <tr>
+                    <td>${r.userId}</td>
+                    <td>${r.action}</td>
+                    <td>${r.timestamp}</td>
+                    <td>${r.result}</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

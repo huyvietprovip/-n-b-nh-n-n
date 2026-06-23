@@ -1,8 +1,8 @@
-﻿using demo3.Models;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using demo3.Models;
 
-namespace demo3.DataAccess
+namespace demo3.Models
 {
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
@@ -11,27 +11,37 @@ namespace demo3.DataAccess
         {
         }
 
-        public DbSet<Hotel> Hotels { get; set; }
-        public DbSet<Booking> Bookings { get; set; }
-        public DbSet<Notification> Notifications { get; set; }
-        public DbSet<HotelImage> HotelImages { get; set; }
-        public DbSet<Voucher> Vouchers { get; set; }
-        public DbSet<UserVoucher> UserVouchers { get; set; }
-        protected override void OnModelCreating(ModelBuilder builder)
+        public DbSet<Drug> Drugs { get; set; }
+        public DbSet<Disease> Diseases { get; set; }
+        public DbSet<DrugInteraction> DrugInteractions { get; set; }
+        public DbSet<DrugDiseaseInteraction> DrugDiseaseInteractions { get; set; }
+        public DbSet<Prescription> Prescriptions { get; set; }
+        public DbSet<PrescriptionDetail> PrescriptionDetails { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<UserDisease> UserDiseases { get; set; }
+        public DbSet<VitalSign> VitalSigns { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(builder);
+            base.OnModelCreating(modelBuilder);
 
-            builder.Entity<Hotel>()
-                .Property(h => h.Price)
-                .HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<UserDisease>()
+                .HasKey(ud => new { ud.UserId, ud.DiseaseId });
 
-            builder.Entity<Hotel>()
-                .Property(h => h.OldPrice)
-                .HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<UserDisease>()
+                .HasOne(ud => ud.User)
+                .WithMany(u => u.UserDiseases)
+                .HasForeignKey(ud => ud.UserId);
 
-            builder.Entity<Booking>()
-                .Property(b => b.TotalPrice)
-                .HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<UserDisease>()
+                .HasOne(ud => ud.Disease)
+                .WithMany()
+                .HasForeignKey(ud => ud.DiseaseId);
+
+            modelBuilder.Entity<VitalSign>()
+                .HasOne(v => v.User)
+                .WithMany()
+                .HasForeignKey(v => v.UserId);
         }
     }
 }

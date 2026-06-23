@@ -1,36 +1,31 @@
-using demo3.DataAccess;
 using demo3.Models;
-using demo3.Utilities;
+using demo3.Repositories;
+using demo3.Services;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Http.Features;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ================= 1. CẤU HÌNH GIỚI HẠN UPLOAD (FIX LỖI RESET) =================
-// Tăng giới hạn cho Kestrel (Server chạy ứng dụng)
+// ================= 1. CẤU HÌNH UPLOAD =================
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Limits.MaxRequestBodySize = 100 * 1024 * 1024; // 100 MB
+    options.Limits.MaxRequestBodySize = 100 * 1024 * 1024;
 });
-
-// Tăng giới hạn cho Form Options (Dành cho upload ảnh qua Form)
 builder.Services.Configure<FormOptions>(options =>
 {
-    options.ValueLengthLimit = int.MaxValue;
-    options.MultipartBodyLengthLimit = 100 * 1024 * 1024; // 100 MB
+    options.MultipartBodyLengthLimit = 100 * 1024 * 1024;
 });
 
-// ================= DB =================
+// ================= 2. DATABASE =================
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ================= IDENTITY =================
+// ================= 3. IDENTITY & ROLES =================
+// Lưu ý: bỏ .AddDefaultUI() vì giờ dùng AccountController/View riêng,
+// không dùng Razor Pages mặc định của Identity nữa.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false;
-
-    // 🔥 password config
     options.Password.RequireDigit = false;
     options.Password.RequireLowercase = false;
     options.Password.RequireUppercase = false;
@@ -38,117 +33,83 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequiredLength = 6;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
-.AddDefaultTokenProviders()
-.AddDefaultUI();
+.AddDefaultTokenProviders();
 
-// ================= COOKIE (🔥 FIX CHÍNH Ở ĐÂY) =================
+// ================= 4. REPOSITORY & SERVICE (Phải đăng ký TRƯỚC Build) =================
+builder.Services.AddScoped<IDrugRepository, DrugRepository>();
+builder.Services.AddScoped<IInteractionService, InteractionService>();
+
+// ================= 5. COOKIE & MVC =================
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Identity/Account/Login";
-    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
-
-    // 🔥 FIX SESSION
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
     options.SlidingExpiration = true;
-
-    // 🔥 QUAN TRỌNG: đảm bảo cookie luôn fresh
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Lax;
 });
 
-// ================= MVC =================
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
-// ================= REPOSITORY =================
-
+// ================= 6. BUILD APP =================
 var app = builder.Build();
 
-// ================= MIDDLEWARE =================
+// ================= 7. MIDDLEWARE =================
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
 app.UseStaticFiles();
 app.UseRouting();
-
-// 🔥 QUAN TRỌNG: phải đúng thứ tự
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ================= ROUTE =================
-
-// login đẹp
-app.MapGet("/login", context =>
-{
-    context.Response.Redirect("/Identity/Account/Login");
-    return Task.CompletedTask;
-});
-
-// register đẹp
-app.MapGet("/register", context =>
-{
-    context.Response.Redirect("/Identity/Account/Register");
-    return Task.CompletedTask;
-});
-
-// AREA
+// ================= 8. ROUTES =================
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
-// DEFAULT
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// 🔥 bắt buộc cho Identity
 app.MapRazorPages();
 
-
-// ================= SEED ROLE + ADMIN =================
+// ================= 9. SEED DATA =================
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    var context = services.GetRequiredService<ApplicationDbContext>();
 
-    string adminEmail = "admin@gmail.com";
-    string password = "Admin@123";
+    context.Database.Migrate();
 
-    // 🔥 CREATE ROLES
-    if (!await roleManager.RoleExistsAsync(SD.Role_Admin))
+    string[] roles = { "Admin", "Doctor", "Patient" };
+    foreach (var role in roles)
     {
-        await roleManager.CreateAsync(new IdentityRole(SD.Role_Admin));
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            await roleManager.CreateAsync(new IdentityRole(role));
+        }
     }
 
-    if (!await roleManager.RoleExistsAsync(SD.Role_Customer))
+    var adminEmail = "admin@webbenhnen.com";
+    if (await userManager.FindByEmailAsync(adminEmail) == null)
     {
-        await roleManager.CreateAsync(new IdentityRole(SD.Role_Customer));
-    }
-
-    // 🔥 CREATE ADMIN
-    var user = await userManager.FindByEmailAsync(adminEmail);
-
-    if (user == null)
-    {
-        user = new ApplicationUser
+        var admin = new ApplicationUser
         {
             UserName = adminEmail,
             Email = adminEmail,
-            FullName = "Admin"
+            FullName = "Admin Hệ Thống"
         };
-
-        var result = await userManager.CreateAsync(user, password);
-
+        var result = await userManager.CreateAsync(admin, "Admin@123");
         if (result.Succeeded)
         {
-            await userManager.AddToRoleAsync(user, SD.Role_Admin);
-        }
-    }
-    else
-    {
-        if (!await userManager.IsInRoleAsync(user, SD.Role_Admin))
-        {
-            await userManager.AddToRoleAsync(user, SD.Role_Admin);
+            await userManager.AddToRoleAsync(admin, "Admin");
         }
     }
 }

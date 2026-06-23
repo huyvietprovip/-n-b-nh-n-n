@@ -1,0 +1,277 @@
+﻿@model demo3.Models.InteractionIndexViewModel
+@{
+    ViewData["Title"] = "Kiểm tra tương tác thuốc";
+    // Serialize map ra JSON để JS dùng
+    var mapJson = System.Text.Json.JsonSerializer.Serialize(Model.DrugWarningDiseaseMap);
+}
+
+<style>
+    .check-section {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 20px 24px;
+        margin-bottom: 20px;
+    }
+
+        .check-section h6 {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 14px;
+            color: #111827;
+        }
+
+    .check-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 8px;
+    }
+
+    .check-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        cursor: pointer;
+        font-size: 13.5px;
+        user-select: none;
+    }
+
+        .check-item:hover {
+            background: #f3f4f6;
+        }
+
+        .check-item input[type=checkbox] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .check-item.selected {
+            background: #EAF3FE;
+            border-color: #2563EB;
+        }
+
+        .check-item.warned {
+            background: #FFF7ED;
+            border-color: #f97316;
+        }
+
+            .check-item.warned.selected {
+                background: #FFEDD5;
+                border-color: #ea580c;
+            }
+
+        .check-item.hidden-drug {
+            display: none;
+        }
+
+    .badge-warn {
+        font-size: 11px;
+        background: #FEF3C7;
+        color: #92400e;
+        border-radius: 6px;
+        padding: 1px 6px;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    .btn-check-main {
+        background: #16a34a;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 32px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        width: 100%;
+    }
+
+        .btn-check-main:hover {
+            background: #15803d;
+        }
+
+    .alert-info-soft {
+        background: #EFF6FF;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: #1d4ed8;
+        margin-bottom: 16px;
+    }
+
+    .filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 5px 14px;
+        border-radius: 20px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+        .filter-btn.active {
+            background: #2563EB;
+            color: #fff;
+            border-color: #2563EB;
+        }
+
+    #drugCount {
+        font-size: 13px;
+        color: #6b7280;
+        margin-left: auto;
+    }
+</style>
+
+<h5 class="fw-bold mb-3">Kiểm tra tương tác thuốc</h5>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="Check" method="post">
+
+    <!-- BƯỚC 1: CHỌN BỆNH -->
+    <div class="check-section">
+        <h6><i class="bi bi-heart-pulse-fill" style="color:#e11d48;"></i> Bước 1 — Chọn bệnh đang mắc (nếu có)</h6>
+        <div class="alert-info-soft">
+            <i class="bi bi-info-circle-fill"></i>
+            Chọn bệnh để hệ thống tự động đánh dấu các thuốc cần thận trọng và lọc danh sách.
+        </div>
+        <div class="check-grid">
+            @foreach (var disease in Model.Diseases)
+            {
+                <label class="check-item" id="dis-label-@disease.Id">
+                    <input type="checkbox" name="diseaseIds" value="@disease.Id"
+                           onchange="onDiseaseChange()" />
+                    @disease.Name
+                </label>
+            }
+        </div>
+    </div>
+
+    <!-- BƯỚC 2: CHỌN THUỐC -->
+    <div class="check-section">
+        <h6><i class="bi bi-capsule" style="color:#0284c7;"></i> Bước 2 — Chọn thuốc cần kiểm tra (chọn ít nhất 2)</h6>
+
+        <div class="filter-bar">
+            <button type="button" class="filter-btn active" onclick="setFilter('all', this)">Tất cả</button>
+            <button type="button" class="filter-btn" onclick="setFilter('safe', this)">✅ An toàn</button>
+            <button type="button" class="filter-btn" onclick="setFilter('warned', this)">⚠️ Cần thận trọng</button>
+            <span id="drugCount"></span>
+        </div>
+
+        <div class="check-grid" id="drugGrid">
+            @foreach (var drug in Model.Drugs)
+            {
+                <label class="check-item" id="drug-label-@drug.Id" data-drug-id="@drug.Id">
+                    <input type="checkbox" name="drugIds" value="@drug.Id"
+                           onchange="updateDrugStyle(this)" />
+                    <span>@drug.Name</span>
+                    <span class="badge-warn" id="warn-badge-@drug.Id" style="display:none;">⚠️ TT</span>
+                </label>
+            }
+        </div>
+    </div>
+
+    <button type="submit" class="btn-check-main">
+        <i class="bi bi-shield-check"></i> Kiểm tra tương tác
+    </button>
+
+</form>
+
+<script>
+    // Map: DrugId -> [DiseaseId có cảnh báo]
+    const warningMap = @Html.Raw(mapJson);
+    let currentFilter = 'all';
+
+    function getSelectedDiseaseIds() {
+        return [...document.querySelectorAll('input[name="diseaseIds"]:checked')]
+            .map(cb => parseInt(cb.value));
+    }
+
+    function onDiseaseChange() {
+        const selectedDiseases = getSelectedDiseaseIds();
+
+        // Cập nhật class warned cho từng thuốc
+        document.querySelectorAll('[data-drug-id]').forEach(label => {
+            const drugId = parseInt(label.getAttribute('data-drug-id'));
+            const warnDiseases = warningMap[drugId] || [];
+            const hasWarning = selectedDiseases.some(d => warnDiseases.includes(d));
+            const badge = document.getElementById('warn-badge-' + drugId);
+
+            if (hasWarning) {
+                label.classList.add('warned');
+                if (badge) badge.style.display = 'inline';
+            } else {
+                label.classList.remove('warned');
+                if (badge) badge.style.display = 'none';
+            }
+        });
+
+        applyFilter(currentFilter);
+        updateCount();
+
+        // Highlight bệnh đã chọn
+        document.querySelectorAll('input[name="diseaseIds"]').forEach(cb => {
+            const lbl = cb.closest('label');
+            if (cb.checked) lbl.classList.add('selected');
+            else lbl.classList.remove('selected');
+        });
+    }
+
+    function updateDrugStyle(cb) {
+        const label = cb.closest('label');
+        if (cb.checked) label.classList.add('selected');
+        else label.classList.remove('selected');
+    }
+
+    function setFilter(type, btn) {
+        currentFilter = type;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilter(type);
+        updateCount();
+    }
+
+    function applyFilter(type) {
+        document.querySelectorAll('[data-drug-id]').forEach(label => {
+            const isWarned = label.classList.contains('warned');
+            if (type === 'all') {
+                label.classList.remove('hidden-drug');
+            } else if (type === 'safe') {
+                if (isWarned) label.classList.add('hidden-drug');
+                else label.classList.remove('hidden-drug');
+            } else if (type === 'warned') {
+                if (!isWarned) label.classList.add('hidden-drug');
+                else label.classList.remove('hidden-drug');
+            }
+        });
+    }
+
+    function updateCount() {
+        const total = document.querySelectorAll('[data-drug-id]:not(.hidden-drug)').length;
+        const warned = document.querySelectorAll('[data-drug-id].warned:not(.hidden-drug)').length;
+        const el = document.getElementById('drugCount');
+        if (warned > 0) {
+            el.innerHTML = `Hiển thị <b>${total}</b> thuốc &nbsp;|&nbsp; <span style="color:#ea580c;">⚠️ ${warned} cần thận trọng</span>`;
+        } else {
+            el.innerHTML = `Hiển thị <b>${total}</b> thuốc`;
+        }
+    }
+
+    // Khởi tạo
+    updateCount();
+</script>

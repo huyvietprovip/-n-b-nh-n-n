@@ -1,160 +1,60 @@
-﻿@using demo3.DataAccess
-@using System.Security.Claims
-@inject ApplicationDbContext _db
-
+﻿@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "HealthCare Pro";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - LuxuryStay</title>
-
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
-    <style>
-        :root {
-            --gold: #C5A059;
-            --dark: #111;
-        }
-
-        body {
-            background: #F9F8F6;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        header {
-            background: var(--dark);
-            padding: 15px 0;
-        }
-
-        .logo {
-            font-family: 'Playfair Display';
-            font-size: 26px;
-            color: var(--gold);
-            text-decoration: none;
-        }
-
-        nav a {
-            color: #ccc !important;
-            margin-left: 20px;
-            text-decoration: none;
-            font-size: 13px;
-            text-transform: uppercase;
-        }
-
-            nav a:hover {
-                color: var(--gold) !important;
-            }
-
-        .btn-logout {
-            border: 1px solid var(--gold);
-            color: var(--gold);
-            padding: 5px 15px;
-            background: none;
-        }
-
-            .btn-logout:hover {
-                background: var(--gold);
-                color: black;
-            }
-
-        .noti-wrapper {
-            position: relative;
-        }
-
-        .noti-badge {
-            position: absolute;
-            top: -5px;
-            right: -8px;
-            background: red;
-            color: white;
-            font-size: 10px;
-            border-radius: 50%;
-            padding: 2px 6px;
-        }
-    </style>
+    <title>@pageTitle - HealthCare Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-
 <body>
-
-    <header>
-        <div class="container d-flex justify-content-between align-items-center">
-
-            <a href="/" class="logo">LUXURY<span style="color:white">STAY</span></a>
-
-            <nav class="d-flex align-items-center">
-
-                <!-- USER -->
-                @if (!User.IsInRole("Admin"))
-                {
-                    <a asp-controller="Home" asp-action="Index">Trang chủ</a>
-                    <a asp-controller="Hotel" asp-action="Index">Khách sạn</a>
-                    <a asp-controller="Voucher" asp-action="Index">Voucher</a>
-                }
-
-                <!-- ADMIN -->
-                @if (User.IsInRole("Admin"))
-                {
-                    <a asp-area="Admin" asp-controller="Admin" asp-action="Index">Dashboard</a>
-
-                    <a asp-area="Admin" asp-controller="Hotel" asp-action="Index">
-                        Quản lý khách sạn
-                    </a>
-
-                    <a asp-area="Admin" asp-controller="User" asp-action="Index">
-                        Quản lý user
-                    </a>
-
-                    <a asp-area="Admin" asp-controller="Booking" asp-action="Index">
-                        Quản lý đặt phòng
-                    </a>
-
-                    <!-- 🔥 THAY THỐNG KÊ -->
-                    <a asp-area="Admin" asp-controller="Voucher" asp-action="Index">
-                        Quản lý voucher
-                    </a>
-                }
-
-                <!-- 🔔 NOTIFICATION -->
-                @if (User.Identity.IsAuthenticated)
-                {
-                    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                    var notiCount = _db.Notifications.Count(n => n.UserId == userId && !n.IsRead);
-
-                    <a asp-controller="Notification" asp-action="Index" class="noti-wrapper">
-                        <i class="bi bi-bell"></i>
-                        @if (notiCount > 0)
-                        {
-                            <span class="noti-badge">@notiCount</span>
-                        }
-                    </a>
-
-                    <span style="color: var(--gold); margin-left:15px;">
-                        @User.Identity.Name
-                    </span>
-
-                    <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
-                        <button class="btn-logout">Đăng xuất</button>
-                    </form>
-                }
-                else
-                {
-                    <a asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
-                    <a asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
-                }
-
+    <header class="app-header">
+        <div class="container-fluid app-header-inner">
+            <div class="d-flex align-items-center gap-2">
+                <div class="brand-icon">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <div>
+                    <div class="brand-title">HealthCare Pro</div>
+                    <div class="brand-sub">Mã BN: BN001234</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="icon-btn position-relative" title="Thông báo">
+                    <i class="bi bi-bell"></i>
+                    <span class="notif-dot"></span>
+                </button>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    <button type="submit" class="logout-link" style="background:none;border:none;">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="container-fluid app-nav-row">
+            <nav class="nav-pill-group">
+                <a class="nav-pill @(currentController == "Home" ? "active" : "")" href="/Home/Index">
+                    <i class="bi bi-house-door-fill"></i> Trang chủ
+                </a>
+                <a class="nav-pill @(currentController == "Drug" ? "active" : "")" href="/Drug/Index">
+                    <i class="bi bi-capsule"></i> Danh mục thuốc
+                </a>
+                <a class="nav-pill @(currentController == "Interaction" ? "active" : "")" href="/Interaction/Index">
+                    <i class="bi bi-clipboard2-pulse"></i> Kiểm tra thuốc
+                </a>
             </nav>
         </div>
     </header>
-
-    <div class="container mt-4">
+    <main class="container app-main">
         @RenderBody()
-    </div>
-
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     @RenderSection("Scripts", required: false)
-
 </body>
 </html>

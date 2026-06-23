@@ -1,0 +1,29 @@
+﻿@model List<string>
+@{
+    ViewData["Title"] = "Kết quả kiểm tra";
+}
+
+<div class="container mt-4">
+    <h2>Kết quả kiểm tra tương tác thuốc</h2>
+    <hr />
+    @if (Model != null && Model.Any())
+    {
+        <div class="alert alert-danger">
+            <h4>⚠️ Phát hiện các cảnh báo sau:</h4>
+            <ul>
+                @foreach (var warning in Model)
+                {
+                    <li>@warning</li>
+                }
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success">
+            <h4>✅ Kết quả:</h4>
+            <p>Không phát hiện tương tác nguy hiểm trong toa thuốc này.</p>
+        </div>
+    }
+    <a asp-action="Index" class="btn btn-primary">Kiểm tra toa khác</a>
+</div>
